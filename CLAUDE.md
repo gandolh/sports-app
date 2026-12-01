@@ -37,8 +37,8 @@ The full list is in [corpus/CLAUDE.md](corpus/CLAUDE.md).
 
 ## Hard rules
 
-- Code comments don't cite brief numbers, this repo's or Ward's. Say what the code does and why; the
-  history belongs in `corpus/log.md`.
+- No comments (house style rule 24): names, types and tests say what the code does; the history
+  belongs in `corpus/log.md`.
 - No secrets in the repo or the corpus. Name a secret by its variable.
 - No CI: don't add GitHub Actions, runners or other GitHub-specific automation.
 - No pushes: commit locally; the owner pushes.
