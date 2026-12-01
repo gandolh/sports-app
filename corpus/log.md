@@ -1573,3 +1573,7 @@ install is already scoped here. Ships with `node cli.ts sports-app server`.
 Built. The three `FROM` lines are `node:24.22.1-alpine`. The build stage needs no `--include-workspace-root`:
 the server declares its own `typescript`. The image (192 MB) turned healthy on scratch data. Ready for deploy:
 `node cli.ts sports-app server`. See [briefs/done/07-the-images-node-base-is-pinned.md](briefs/done/07-the-images-node-base-is-pinned.md).
+
+## [2026-12-01] brief | Brief 08: Find the AI tells in sports-app's UI text
+
+Filed from the owner's ask of 2026-12-01 to unslop the UIs, one research brief per project with an interface. It reads the UI text against the unslop skill's patterns, presents the findings in `wiki/ui-text.md`, and puts the proposed changes in a todo for the owner's go. No code changes. See [briefs/todo/08-find-the-ai-tells-in-the-ui-text.md](briefs/todo/08-find-the-ai-tells-in-the-ui-text.md).
