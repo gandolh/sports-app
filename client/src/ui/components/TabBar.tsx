@@ -5,35 +5,6 @@ import { formatLongDate } from "./format.ts";
 import { PlanIcon, ProgressIcon, TodayIcon, YouIcon } from "./icons.tsx";
 import type { IconProps } from "./icons.tsx";
 
-/**
- * The four-item bottom bar: Today · Plan · Progress · You.
- *
- * ── It is not on every screen, and that is the point ────────────────────────
- *
- * The player has no tab bar. A session is a mode, not a destination, and putting
- * three ways out of it along the bottom edge — directly under the thumb that is
- * about to press Next — is how a mis-tap ends a set. The four screens that get
- * one are the four you navigate *between*; the player is the one you navigate
- * *into*, and it leaves through a single control in the rail.
- *
- * ── Active state ────────────────────────────────────────────────────────────
- *
- * The `active` prop, passed by the screen. Not derived from the router's
- * location, deliberately: `/` is Today and `/account` is You, but the player
- * also lives at `/` with search params and must not light a tab, and a screen
- * that knows which of the four it is cannot get it wrong. `aria-current="page"`
- * is the announced half; the accent colour is the seen half; the two are set
- * from the same value.
- *
- * ── All four routes exist now ───────────────────────────────────────────────
- *
- * The 2026-09-04 rebuild was split: its first half built Today and the player against the new shell and
- * left Plan and Progress as inert, `aria-disabled` cells pointing nowhere — the
- * route tree could not yet type-check a `to="/progress"` that did not exist.
- * The second half added both routes (`routes/plan.tsx`, `routes/progress.tsx`) and this file
- * lost its `Pending` branch along with it: every tab is now a real `Link`.
- */
-
 export type TabKey = "today" | "plan" | "progress" | "you";
 
 type TabTarget = "/" | "/plan" | "/progress" | "/account";
@@ -52,9 +23,6 @@ const TABS: readonly Tab[] = [
   { key: "you", label: "You", Icon: YouIcon, to: "/account" },
 ];
 
-/**
- * A cell on a phone: a 24px icon over a 13px label, 56px tall.
- */
 const CELL = "grid min-h-[56px] place-items-center content-center gap-[2px] text-label leading-4 font-semibold";
 
 function Inner({ tab }: { readonly tab: Tab }) {
@@ -69,19 +37,9 @@ function Inner({ tab }: { readonly tab: Tab }) {
 
 export interface TabBarProps {
   readonly active: TabKey;
-  /**
-   * The right end of the top bar from 840px: the date and the streak. Left out,
-   * the bar shows the date alone.
-   */
   readonly trailing?: ReactNode;
 }
 
-/**
- * The four places. On a phone the bar sits at the foot, `--s1` with a `--line2`
- * head; from 840px the same links become a 64px bar across the top (`order-first`
- * in the shell's column), the current place underlined in the accent, and the date
- * and streak at its right end.
- */
 export function TabBar({ active, trailing }: TabBarProps) {
   const wide = useWide();
   const links = TABS.map((tab) => {

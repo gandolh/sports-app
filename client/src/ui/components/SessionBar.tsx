@@ -1,12 +1,6 @@
 import { QuietButton } from "./Buttons.tsx";
 import { ExitIcon } from "./icons.tsx";
 
-/**
- * The slim bar over a session: which day, which exercise of how many, and the one
- * way out. A session is a mode and not a destination, so there is no tab bar or top
- * bar under it, and the way out is a single quiet control at the right end, away
- * from the thumb that is about to press Next.
- */
 export function SessionBar({
   label,
   number,

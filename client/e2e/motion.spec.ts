@@ -1,9 +1,5 @@
 import { SCREENS, expect, ready, test } from "./fixtures.ts";
 
-/**
- * Under `prefers-reduced-motion: reduce` the figures and the progress ring do not
- * animate. Without it, the figure does, so the first check is not vacuous.
- */
 test.describe("reduced motion", () => {
   test.use({ colorScheme: "light" });
 

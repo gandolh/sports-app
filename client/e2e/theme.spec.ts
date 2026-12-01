@@ -1,9 +1,5 @@
 import { SCREENS, expect, ready, test } from "./fixtures.ts";
 
-/**
- * Light, Dark and System, on the account screen: the choice stamps the page and
- * changes what it paints, and System follows the browser's colour scheme.
- */
 test.describe("the theme switch", () => {
   test.use({ colorScheme: "dark" });
 

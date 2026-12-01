@@ -1,10 +1,6 @@
 import { SCREENS, expect, ready, test } from "./fixtures.ts";
 import type { Scenario } from "./fixtures.ts";
 
-/**
- * Tabbing through each screen puts a visible ring on every stop, and the ring
- * has at least 3:1 against what is painted behind it.
- */
 interface Stop {
   readonly label: string;
   readonly style: string;

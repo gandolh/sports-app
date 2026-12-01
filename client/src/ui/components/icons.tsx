@@ -1,45 +1,9 @@
 import type { ReactNode } from "react";
 import type { Pattern } from "@sports-app/shared/types.ts";
 
-/**
- * The icon family. **Drawn, never typed** — there is no emoji anywhere in this
- * app and this file is the reason there does not need to be.
- *
- * ── Why a family and not a package ──────────────────────────────────────────
- *
- * Every icon below is one `<Icon>` plus paths, and `<Icon>` owns the four things
- * that make a set look like a set: a 24-unit box, a 1.6 stroke, round caps and
- * round joins. Those live in exactly one place so they cannot drift — a single
- * icon drawn at 2px reads as a different family at a glance, and an icon library
- * dropped in would bring its own answer to all four along with 900 glyphs the
- * app will never render.
- *
- * `stroke="currentColor"` and `fill="none"` throughout: an icon takes the colour
- * of whatever it sits inside, which is what lets the same flame render in
- * `--warn` on the streak pill and in `--tx3` in a spec strip.
- *
- * ── The streak pill is the reason this file exists ──────────────────────────
- *
- * A streak needs a flame, a flame has an emoji, and 🔥 is one keystroke and no
- * dependency. It is also a different typeface on every platform, unstyleable,
- * uncoloured by the accent, and the single loudest "assembled from defaults"
- * signal a fitness app can emit. `<FlameIcon>` is four path commands and it is
- * the whole of the argument for drawing the rest.
- *
- * ── Decorative by default ───────────────────────────────────────────────────
- *
- * Every icon here is `aria-hidden` unless given a `title`. Each one sits beside
- * its own text label — the tab bar, the exercise row, the two disclosures — so
- * announcing it would read the same word twice. `title` exists for the one case
- * that has no text beside it, and it turns the icon into `role="img"` with a
- * name rather than adding a `<title>` a screen reader may or may not reach.
- */
-
 export interface IconProps {
-  /** Rendered px, square. The 24-unit box scales; the stroke scales with it. */
   readonly size?: number;
   readonly className?: string;
-  /** Supply ONLY when the icon carries meaning no adjacent text carries. */
   readonly title?: string;
 }
 
@@ -62,8 +26,6 @@ function Icon({ size = 24, className, title, children }: IconProps & { readonly 
     </svg>
   );
 }
-
-// ─── Navigation ─────────────────────────────────────────────────────────────
 
 export function TodayIcon(props: IconProps) {
   return (
@@ -99,9 +61,6 @@ export function YouIcon(props: IconProps) {
   );
 }
 
-// ─── Status ─────────────────────────────────────────────────────────────────
-
-/** The streak pill. Drawn precisely so that 🔥 never gets a chance. */
 export function FlameIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -110,7 +69,6 @@ export function FlameIcon(props: IconProps) {
   );
 }
 
-/** The disclosure arrow on a row that opens in place. Turned over by the row when it is open. */
 export function ChevronIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -119,7 +77,6 @@ export function ChevronIcon(props: IconProps) {
   );
 }
 
-/** `<HonestNote>`. A disclosure mark, not an alarm — see that component. */
 export function NoteIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -129,7 +86,6 @@ export function NoteIcon(props: IconProps) {
   );
 }
 
-/** `<StopRule>`. The octagon is the one shape that means stop without words. */
 export function StopIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -139,7 +95,6 @@ export function StopIcon(props: IconProps) {
   );
 }
 
-/** The `safetyCritical` first cue: read this before you start, not after. */
 export function ShieldIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -157,7 +112,6 @@ export function CheckIcon(props: IconProps) {
   );
 }
 
-/** `Log other` — the set that was not the number on the screen. */
 export function PencilIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -167,7 +121,6 @@ export function PencilIcon(props: IconProps) {
   );
 }
 
-/** Leave the session. Recording nothing is the whole point, so: a door, not an X. */
 export function ExitIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -176,14 +129,6 @@ export function ExitIcon(props: IconProps) {
     </Icon>
   );
 }
-
-// ─── Movement patterns ──────────────────────────────────────────────────────
-//
-// One per pattern plus cardio, and every one is a body doing the thing rather
-// than a piece of equipment. That is not decoration: this is a zero-equipment
-// programme (corpus/CLAUDE.md) and a dumbbell in the push row would be the same
-// category of misrepresentation `POSTURAL_NOTICE` exists to prevent, in a
-// 24px box.
 
 export function PushIcon(props: IconProps) {
   return (
@@ -225,11 +170,6 @@ export function CoreIcon(props: IconProps) {
   );
 }
 
-/**
- * The pull slot. Shoulder blades drawing back — **not** a bar and not a rowing
- * cable, because there is no anchor and drawing one would say the opposite of
- * what `POSTURAL_NOTICE` says three lines further down the same screen.
- */
 export function PostureIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -255,10 +195,6 @@ const PATTERN_ICONS: Readonly<Record<Pattern, (props: IconProps) => ReactNode>> 
   pull: PostureIcon,
 };
 
-/**
- * The icon for a prescribed item. `null` means the cardio slot, which has no
- * pattern because it trains no ladder — see `PrescribedCardio`.
- */
 export function PatternIcon({ pattern, ...props }: IconProps & { readonly pattern: Pattern | null }) {
   const Chosen = pattern === null ? CardioIcon : PATTERN_ICONS[pattern];
   return <Chosen {...props} />;

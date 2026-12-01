@@ -23,41 +23,6 @@ import { currentStreak, heatmap, sessionsByDay, weekGrid, weekProgress } from ".
 import { useTall, useWide } from "../components/useMedia.ts";
 import { formatLongDate, groupDigits, sessionSummary } from "../components/format.ts";
 
-/**
- * `/` — today's session, then the player, then done. The only route on the path
- * to a first set, and nothing on that path touches the network.
- *
- * ── The whole of the player's state is three search params ──────────────────
- *
- *   `v`    the variant. Its **presence** is what "a session is in progress"
- *          means, so no param can be forgotten to reconstruct it.
- *   `i`    which exercise. `d` how many of its dots are filled.
- *   `done` the finish page.
- *
- * They are in the URL rather than in a `useState` because a phone on the floor
- * gets backgrounded, reloaded by the OS, and back-swiped. A reload mid-plank
- * resumes on the same exercise and the back button undoes a mis-tap, both for
- * free, and neither is a feature anybody would have built with local state. Every
- * value is clamped rather than validated (`clampPosition`): a stale bookmark
- * carrying `?i=9` is an expected input, not an error worth a blank screen.
- *
- * ── This screen reads the clock now, and did not used to ────────────────────
- *
- * The header of this file used to end: "Nothing here reads `completedAt`.
- * `doc.history.length` is the only thing the history is asked for, which is why
- * the home screen renders identically whether the last session was yesterday or
- * fourteen months ago — there is a test." That decision was reversed on
- * 2026-09-04 (corpus/wiki/reversals.md), the test was deleted rather than
- * weakened, and the date rail, the streak, the ring and the heatmap below are
- * what replaced it.
- *
- * The half that survived is the half that matters: **the rotation advances on
- * training, never on the calendar.** Miss a fortnight and `prescribe()` returns
- * exactly the same next session, because it is a pure function of
- * `sessionsDone` and no derived value here may ever reach it (corpus/CLAUDE.md).
- * The calendar reports; it does not schedule.
- */
-
 export interface PlayerSearch {
   readonly v?: Variant;
   readonly i?: number;
@@ -71,13 +36,6 @@ function toIndex(value: unknown): number | null {
   return Math.trunc(asNumber);
 }
 
-/**
- * Anything unrecognised is dropped rather than rejected, which is what makes a
- * hand-typed or stale URL land on the home screen instead of an error. The
- * properties are assigned conditionally because `exactOptionalPropertyTypes` makes
- * `{ v: undefined }` a different type from `{}` — and here the difference is real:
- * an explicit `undefined` would still serialise into the URL.
- */
 function validatePlayerSearch(raw: Record<string, unknown>): PlayerSearch {
   const search: { v?: Variant; i?: number; d?: number; done?: true } = {};
   if (isVariant(raw["v"])) search.v = raw["v"];
@@ -107,16 +65,10 @@ function TodayRoute() {
   const { data: snapshot } = useDocument(username);
   useRequestPersistence(username, snapshot.doc);
 
-  // A pre-accounts document was found and converted, and nothing has been
-  // written. Ask before adopting it: v2 had one user and recorded no owner, so on
-  // a shared browser this may be somebody else's history.
   if (snapshot.pendingLegacy !== null) {
     return <LegacyPrompt username={username} legacy={snapshot.pendingLegacy} />;
   }
 
-  // Unreadable, not empty. Deliberately no training path: presenting a fresh
-  // document here would show a reset ladder as this person's history and they
-  // would train against it.
   if (snapshot.doc === null) {
     return <Unreadable message={snapshot.readOnly ?? snapshot.error ?? "Unknown error."} />;
   }
@@ -173,56 +125,10 @@ function PlayerRoute(props: {
   );
 }
 
-// ─── Home ───────────────────────────────────────────────────────────────────
-
-/**
- * Today: where the week stands, what today is, and one tap to start it.
- *
- * ── The order down the page is an argument, and it lost one ─────────────────
- *
- * **The plan comes first, then the history.** It shipped the other way round on
- * 2026-09-04 — ring, tiles, heatmap, then the plan — on the argument that the
- * primary is a fixed-position button at the foot, so somebody who opens the app
- * to train taps Start without reading any of it.
- *
- * Driving the build on a 402x874 phone on 2026-09-06 disproved that. The
- * scrolling band is 513px against 844px of content, so **331px sat below the
- * fold and the first paint showed one of the three exercises.** The button being
- * reachable is not the same as the session being knowable, and this app's first
- * principle is that it arrives with the answer already made
- * (`PRODUCT.md`). An app whose whole claim is "you do not have to decide" cannot
- * put what you are doing today under three screens of how you have been doing.
- *
- * So the history block moved below the plan and gained a heading of its own. It
- * is not demoted — somebody opening the app to see how they are doing still
- * scrolls one thumb-flick — but it no longer stands between the user and the
- * only thing on this screen that is load-bearing.
- *
- * ── The variant is a load dial, never a signal ──────────────────────────────
- *
- * It shifts today's numbers by two reps or five seconds and touches nothing
- * else, so an easy day banks no debt and costs no progress
- * (corpus/wiki/decisions.md). That is the whole reason a bad day is free, and the
- * footer says it in one line rather than hiding it. Medium is the 56px primary
- * and the other two are the 48px row above it, so **every variant is one tap** —
- * a segmented picker plus a start button would put the common case two taps away
- * to make the rare cases symmetrical. The numbers listed are medium's, because
- * that is what the primary will do.
- */
 function Home({ doc, readOnly }: { readonly doc: StateDoc; readonly readOnly: string | null }) {
   const navigate = useNavigate();
   const prescription = useMemo(() => prescribe(doc, "medium"), [doc]);
 
-  /**
-   * The one clock read on this screen, taken once per mount.
-   *
-   * `useMemo` with no dependencies rather than a bare `new Date()` in the body:
-   * every derived value below keys off it, and a fresh instant on each render
-   * would give the heatmap new React keys and re-run the ring's fill animation
-   * on every unrelated state change. It is also the only place a date enters —
-   * everything in `components/history.ts` takes it as a parameter, exactly as
-   * `client/src/domain/` is required to.
-   */
   const now = useMemo(() => new Date(), []);
 
   const stats = useMemo(() => {
@@ -386,7 +292,6 @@ function Home({ doc, readOnly }: { readonly doc: StateDoc; readonly readOnly: st
 
 const HELP_ID = "start-help";
 
-/** The top bar's right end from 840px: the date, and the streak when there is one. */
 function TodayFacts({ now, days }: { readonly now: Date; readonly days: number }) {
   return (
     <>
@@ -396,21 +301,6 @@ function TodayFacts({ now, days }: { readonly now: Date; readonly days: number }
   );
 }
 
-// ─── Finish ─────────────────────────────────────────────────────────────────
-
-/**
- * Done, and it asks nothing.
- *
- * No effort rating, no "how did that feel", no notes field. Asking after the work
- * is asking at the worst possible moment, and the app has nothing it could do
- * with the answer — `prescribe()` is a pure function of sessions completed and
- * no captured value may reach it. Logging was offered *during* the session,
- * beside each set, where the answer was still in the room; it is deliberately not
- * offered again here, because a second ask after a first refusal is a nag.
- *
- * The count-up of the sessions number is the entire celebration budget: no
- * confetti, no badge, no personal record.
- */
 function Finish({ doc }: { readonly doc: StateDoc }) {
   const navigate = useNavigate();
   return (
@@ -437,8 +327,6 @@ function Finish({ doc }: { readonly doc: StateDoc }) {
     </Shell>
   );
 }
-
-// ─── The two states that are not a session ──────────────────────────────────
 
 function LegacyPrompt({ username, legacy }: { readonly username: string; readonly legacy: StateDoc }) {
   const adopt = useAdoptLegacy(username);

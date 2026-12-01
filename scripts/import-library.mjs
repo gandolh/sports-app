@@ -1,34 +1,3 @@
-/**
- * Regenerates `client/src/domain/library.ts` from free-exercise-db.
- *
- *   curl -sL https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/exercises.json -o /tmp/fedb.json
- *   node scripts/import-library.mjs /tmp/fedb.json
- *
- * ── Why this source ─────────────────────────────────────────────────────────
- *
- * It replaced an openGym import on 2026-09-06, one commit after that import
- * landed. openGym's data was AGPL by way of openGym and, underneath that,
- * unattributed and shaped like the commercially-distributed ExerciseDB — so the
- * chain of title could not be established. free-exercise-db is released into the
- * **public domain under the Unlicense**, which removes both the copyleft
- * obligation and the uncertainty. See NOTICE.md.
- *
- * It is also the better dataset for this app despite being smaller: 188
- * bodyweight entries against 325, but each carries `force` (push / pull /
- * static), `category` and `level`, which are the axes the five ladders are
- * actually built on. openGym's records carried a body-part string and nothing
- * that mapped onto how this programme is organised.
- *
- * ── Two filters, both deliberate ────────────────────────────────────────────
- *
- *   - **Bodyweight only.** Zero equipment is a hard constraint and was not among
- *     the decisions reversed on 2026-09-04. `equipment: null` counts — a handful
- *     of stretches record no equipment rather than "body only".
- *   - **No image fields.** free-exercise-db DOES ship its images, unlike openGym,
- *     so this is a choice rather than a repair: the user asked for no images in
- *     the tree, and this app's own figures are the hand-authored SVG rigs in
- *     `client/src/ui/figures/`. No binary is copied by this script.
- */
 import { readFileSync, writeFileSync } from "node:fs";
 
 const input = process.argv[2];

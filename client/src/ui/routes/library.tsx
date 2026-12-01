@@ -5,36 +5,6 @@ import { toLogin } from "./next.ts";
 import { Eyebrow, Shell, ShellBody, ShellRail, ShellTitle } from "../components/Shell.tsx";
 import { HonestNote } from "../components/HonestNote.tsx";
 
-/**
- * `/library` — a bodyweight exercise reference, and the only page in the app
- * that lists movements it will never ask you to do.
- *
- * ── Why this is not a tab ───────────────────────────────────────────────────
- *
- * It is reached from `/account`, not from the tab bar, and that is the whole
- * design of it. This app's thesis is that it arrives with the answer already
- * made and that **there is nothing to browse on the way to a set**; a fifth tab
- * would make browsing a primary destination and quietly turn the trainer into a
- * catalogue. Account is where everything that is *about* your training rather
- * than *part of* it already lives.
- *
- * ── Why the data is lazily loaded ───────────────────────────────────────────
- *
- * `domain/library.ts` is ~228 KB of content data — a third again the size of the
- * whole app bundle — for a page most sessions never open. A static import would
- * put it in the critical path of the one screen that must paint fast on a phone
- * on a floor. The dynamic import puts it in its own chunk; Workbox precaches
- * `**\/*.js`, so it is still available offline, which is the requirement that
- * actually binds here (`corpus/wiki/architecture.md`).
- *
- * ── The invariant it must not break ─────────────────────────────────────────
- *
- * Nothing here is prescribed, and nothing here may become an input to
- * `prescribe()`. That is asserted structurally in
- * `domain/__tests__/library.test.ts` by import graph, so the guard trips before
- * anyone can write the line that reads it.
- */
-
 const LibraryList = lazy(async () => {
   const { LIBRARY } = await import("../../domain/library.ts");
   return { default: () => <List exercises={LIBRARY} /> };
@@ -95,13 +65,6 @@ interface Entry {
   readonly instructions: readonly string[];
 }
 
-/**
- * `useDeferredValue` on the query, not a debounce timer: filtering 325 rows is
- * fast enough that a timer would only add latency, but typing must never block
- * the caret. React keeps the input responsive and renders the stale list until
- * the new one is ready, which is the same behaviour a debounce approximates
- * badly and with a magic number.
- */
 function List({ exercises }: { readonly exercises: readonly Entry[] }) {
   const [query, setQuery] = useState("");
   const deferred = useDeferredValue(query);
@@ -155,24 +118,11 @@ function List({ exercises }: { readonly exercises: readonly Entry[] }) {
   );
 }
 
-/**
- * `<details>` rather than a modal or a second route. The steps are the reason to
- * open a row and there is nothing to protect focus from, so the disclosure the
- * platform already ships is the right control — it is keyboard-operable and
- * findable by in-page search without any of it being written here.
- */
 function Row({ exercise }: { readonly exercise: Entry }) {
-  // Deduplicated. free-exercise-db keeps its two muscle lists disjoint far more
-  // reliably than the previous source did, but a Set costs nothing and the bug
-  // it prevents — "hip flexors · hip flexors · lower back" — shipped once
-  // already. First-seen order keeps the primary muscles first without sorting.
   const muscles = [...new Set([...exercise.primaryMuscles, ...exercise.secondaryMuscles])].filter(
     (muscle) => muscle.length > 0,
   );
 
-  // `force` is the one field worth surfacing beside the category: it is the axis
-  // the five ladders are built on, so "static" next to a hold is the reference
-  // agreeing with the programme rather than restating a body part.
   const meta = [exercise.category, exercise.force, exercise.level].filter(
     (part): part is string => part !== null && part.length > 0,
   );

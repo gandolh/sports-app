@@ -1,7 +1,3 @@
-// Runs in the default `node` environment — these are pure functions of numbers,
-// which is the whole point of the module. Before it existed, the count-up's curve
-// was an inline expression inside a component that needed `requestAnimationFrame`
-// and a `matchMedia` mock to reach, so it had no test at all.
 import { easeInCubic, easeOutCubic, linear, progress, tween } from "../easing.ts";
 
 describe("the curves", () => {
@@ -29,9 +25,6 @@ describe("the curves", () => {
     });
   }
 
-  // The shape claim, not just the range claim: "fast out, settling in" means the
-  // first half of the time buys more than half the distance. A curve that passed
-  // the endpoint tests while easing the wrong way would be invisible otherwise.
   it("easeOutCubic front-loads the distance and easeInCubic back-loads it", () => {
     expect(easeOutCubic(0.5)).toBeGreaterThan(0.5);
     expect(easeInCubic(0.5)).toBeLessThan(0.5);
@@ -51,7 +44,6 @@ describe("progress", () => {
     expect(progress(-40, 500)).toBe(0);
   });
 
-  // A caller with no time to animate in should show the finished value, not NaN.
   it("treats a zero or negative duration as finished", () => {
     expect(progress(0, 0)).toBe(1);
     expect(progress(10, -5)).toBe(1);
@@ -64,12 +56,6 @@ describe("tween", () => {
     expect(tween(0, 42, 500, 500, easeOutCubic)).toBe(42);
   });
 
-  /**
-   * The reason `tween` special-cases a finished sweep instead of trusting the
-   * arithmetic. The count-up's value is how many sessions the user has completed;
-   * landing on 41.999999 and rendering "41" would be a wrong number on the one
-   * screen that exists to state it.
-   */
   it("is exactly `to` past the duration, never a hair short", () => {
     expect(tween(0, 42, 501, 500, easeOutCubic)).toBe(42);
     expect(tween(0, 42, 100_000, 500, easeOutCubic)).toBe(42);
@@ -85,9 +71,6 @@ describe("tween", () => {
     expect(tween(20, 10, 250, 500)).toBe(15);
   });
 
-  // The count-up's actual call, sampled across the sweep: monotonic, in range,
-  // and never above the target — an overshoot would show a number the user has
-  // not reached.
   it("never exceeds the target across a full 520ms sweep", () => {
     const target = 137;
     let previous = -Infinity;

@@ -19,37 +19,6 @@ import { describeAuthIssue } from "./authMessages.ts";
 import { FieldControl, FieldDescription, FieldLabel, FieldRoot } from "./ui/Field.tsx";
 import { Eyebrow, SectionHeading } from "./Shell.tsx";
 
-/**
- * The account's sign-in settings: who the service thinks you are, the Ward link,
- * the password, and the way out.
- *
- * ── What it needs, and what it never blocks ─────────────────────────────────
- *
- * Everything here talks to the service, so every state has a sentence for "the
- * service did not answer" and none of them stops the rest of `/account`. The
- * totals, the sync settings and the appearance controls all work offline; this
- * section says it is unreachable and leaves them alone.
- *
- * ── Ward is linked from here, and only from here ────────────────────────────
- *
- * Linking never happens by matching a name: whoever controls a Ward account
- * called `alice` must not walk into the local `alice`. A person who already has
- * an account here signs in, opens this page and presses "Link Ward"; Ward asks for
- * its own password and brings them back with the link made. Unlinking is refused
- * until there is a local password, because it would otherwise lock them out, and
- * the password form is the answer to that refusal.
- *
- * Setting a first password works within ten minutes of a Ward sign-in. After that
- * the service asks for Ward's password again (`reauthentication_required`), which
- * is the "Confirm with Ward" button — it is not a second password to remember.
- *
- * ── Logging out forgets the cached name, in one order ───────────────────────
- *
- * The cached username is what lets the app open offline, so it is cleared only
- * after the service has ended the session. A log out that could not reach it says
- * so and leaves the cache alone, rather than showing a signed-out screen over a
- * session that is still live.
- */
 export function SignInSettings() {
   const session = useSession();
   const navigate = useNavigate();
@@ -65,9 +34,6 @@ export function SignInSettings() {
 
   async function logOutOfWard(): Promise<void> {
     if (!(await wardOut.signOut())) return;
-    // The browser is on its way to Ward, which returns to the app's own page. The
-    // cached name has to be gone by then or that page would open the app over a
-    // session that no longer exists.
     clearCurrentUsername();
   }
 
@@ -145,15 +111,12 @@ function WardSection({ linked, hasPassword }: { readonly linked: boolean; readon
   const [password, setPassword] = useState("");
   const field = useRef<HTMLInputElement>(null);
   const error: AuthError | null = link.error ?? unlink.error;
-  // A user with no local password has nothing to type: the service answers
-  // `no_local_password` whatever is sent, and the password form below is the way out.
   const needsPassword = !linked || hasPassword;
 
   async function submit(event: FormEvent): Promise<void> {
     event.preventDefault();
     const done = linked ? await unlink.unlink(password) : await link.link(password);
     if (done) setPassword("");
-    // A refusal stays on the page with the field still in hand.
     else field.current?.focus();
   }
 
@@ -194,12 +157,10 @@ function WardSection({ linked, hasPassword }: { readonly linked: boolean; readon
   );
 }
 
-/** Beside a password-only field, a refused password is not "username and password". */
 function describeWardIssue(issue: AuthError): string {
   return issue.code === "invalid_credentials" ? "That password is not right." : describeAuthIssue(issue);
 }
 
-/** A labelled password field. Controlled, because nothing else reads the value. */
 function PasswordField({
   label,
   value,

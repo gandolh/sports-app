@@ -8,70 +8,11 @@ import { QuietButton, SecondaryButton } from "./Buttons.tsx";
 import { FIELD_DESCRIPTION, FieldControl, FieldDescription, FieldError, FieldLabel, FieldRoot } from "./ui/Field.tsx";
 import { Eyebrow, SectionHeading } from "./Shell.tsx";
 
-/**
- * The sync settings — the service address and the deployment secret.
- *
- * ── Why this lives on `/account` at all ─────────────────────────────────────
- *
- * `client/src/persistence/sync.ts` and `Settings.sync` both exist, and deleting the old
- * settings screen left them with no way in: the feature would have been
- * unreachable and `db/` would never have received a backup. This form is that way
- * in. It is deliberately the *last* section of the page — a deployment detail on a
- * screen otherwise about training, and nothing on the way to a first set.
- *
- * ── This file was edited outside the rebuild's planned files ────────────────
- *
- * Every other file under `components/` belonged to the 2026-09-04 rebuild's first
- * half, or was `TabBar.tsx`, the one exception its second half could edit. This one is neither, and it is edited
- * anyway: it is a hard dependency of `/account`, it rendered entirely against
- * `app.css`'s class vocabulary (`.section`, `.field`, `.actions`, `.result`), and
- * the second half deleted that file — a listed deliverable, not a side effect — leaving
- * nowhere for those class names to resolve to. Recreating them in
- * `index.css` would just rebuild `app.css` under a new name, which that file's own
- * header says the rebuild exists to stop. So this is a mechanical reskin: same hooks,
- * same validation, same copy, same `data-testid`s — only the class names moved
- * to the same Tailwind vocabulary the rest of the second half uses.
- *
- * ── The secret is write-only, and that is a hard rule ───────────────────────
- *
- * It is masked on the way in and **never rendered back, not even to the person
- * who typed it**. The document is a file the user is invited to hand-edit, so the
- * value is recoverable by whoever owns the machine; putting it in the DOM only
- * adds it to screenshots and screen shares. So the field opens empty on every
- * visit, blank means "keep the one already stored", and the page states whether
- * one exists rather than what it is.
- *
- * That leaves no way to *remove* a secret by editing the field, which is why
- * **Stop syncing** exists: it sets `settings.sync` to `null`, which is the honest
- * shape of "this device does not sync" and takes the secret with it. An empty
- * address with an empty secret is not that — it is same-origin with no secret,
- * which is exactly how the dev proxy works.
- *
- * Unlike `/login`'s password field, this one *is* registered with the form: the
- * value has to be read on submit to be stored. The two are different objects —
- * that one is a personal password nothing ever reads, this one is a deployment
- * credential for one service — and the rule that follows differs with them.
- *
- * ── Check writes nothing ────────────────────────────────────────────────────
- *
- * `checkSync` compares and reports; every destructive step is a separate tap
- * afterwards. Back up now is offered only where the remote is empty or behind, and
- * a `conflict` — the remote holding sessions this device has never seen — is
- * stated in both numbers and left alone. Discarding sessions somebody knows they
- * did is the one unacceptable outcome, and it is not this form's decision.
- */
-
 interface SyncValues {
   readonly baseUrl: string;
   readonly secret: string;
 }
 
-/**
- * Empty is valid and means same-origin — that is how the Vite dev proxy and a
- * co-hosted service both work, and `sync.endpoint` is written for it. Anything
- * else must be an absolute `http`/`https` address, because a bare host would be
- * resolved against the app's own origin and silently sync to nothing.
- */
 function validateBaseUrl(value: string): true | string {
   const trimmed = value.trim();
   if (trimmed === "") return true;
@@ -87,7 +28,6 @@ function validateBaseUrl(value: string): true | string {
   return true;
 }
 
-/** What a `SyncStatus` means, in the plainest words available for each case. */
 function describeStatus(status: SyncStatus): {
   readonly label: string;
   readonly text: string;
@@ -149,8 +89,6 @@ export function SyncSettings({ doc, username }: { readonly doc: StateDoc; readon
   const saveSync = useSaveSync(username);
   const check = useSyncCheck();
   const backup = useBackupNow();
-  // Cleared whenever the settings change, so a green "in sync" can never be left
-  // sitting under an address it was not measured against.
   const [status, setStatus] = useState<SyncStatus | null>(null);
 
   const {
@@ -161,24 +99,11 @@ export function SyncSettings({ doc, username }: { readonly doc: StateDoc; readon
     trigger,
     formState: { errors },
   } = useForm<SyncValues>({
-    // Blur and submit only. A URL passes through a dozen invalid prefixes on its
-    // way in, and marking each of them red is hostile.
     mode: "onBlur",
     reValidateMode: "onBlur",
-    // The secret is deliberately absent from the defaults, not blanked: there is
-    // nothing to prefill it from that would not be the value itself.
     defaultValues: { baseUrl: stored?.baseUrl ?? "", secret: "" },
   });
 
-  /**
-   * The target the fields currently describe, which is what Check has to test —
-   * checking the *saved* settings after somebody has just retyped the address is
-   * the trap where the app reports success for a value that is no longer on screen.
-   *
-   * `null` only for a form that is empty and was never configured: an empty
-   * address is otherwise the legitimate same-origin case, so it cannot be treated
-   * as "off" on its own.
-   */
   function targetFromForm(): SyncTarget | null {
     const values = getValues();
     const baseUrl = values.baseUrl.trim();
@@ -191,17 +116,10 @@ export function SyncSettings({ doc, username }: { readonly doc: StateDoc; readon
     const target = targetFromForm();
     setStatus(null);
     backup.reset();
-    saveSync.mutate(
-      { doc, sync: target },
-      // Emptied rather than left holding the typed secret, so it does not sit in
-      // form state — or in a form autofill — after the save.
-      { onSuccess: () => reset({ baseUrl: target?.baseUrl ?? "", secret: "" }) },
-    );
+    saveSync.mutate({ doc, sync: target }, { onSuccess: () => reset({ baseUrl: target?.baseUrl ?? "", secret: "" }) });
   }
 
   async function runCheck(): Promise<void> {
-    // The same validation submit gets. Without it a mistyped address reports as a
-    // network failure, which sends the user looking for the wrong problem.
     if (!(await trigger("baseUrl"))) return;
     setStatus(null);
     backup.reset();
@@ -236,10 +154,6 @@ export function SyncSettings({ doc, username }: { readonly doc: StateDoc; readon
             spellCheck={false}
             {...register("baseUrl", { validate: validateBaseUrl })}
           />
-          {/* No placeholder. An example address in a field whose *emptiness* is
-              meaningful reads as a stored value, and the one thing this field must
-              never do is make somebody think they have configured a service they
-              have not. The example goes in the description instead. */}
           <FieldDescription>
             Something like <span className="font-mono text-tx2">http://192.168.1.20:8787</span>. Leave it empty to use
             this app&rsquo;s own origin, under the same path you sign in through, which is what a co-hosted service and
@@ -248,18 +162,6 @@ export function SyncSettings({ doc, username }: { readonly doc: StateDoc; readon
           {errors.baseUrl === undefined ? null : <FieldError match>{errors.baseUrl.message}</FieldError>}
         </FieldRoot>
 
-        {/*
-          The secret field is gone.
-          
-          The service no longer accepts one: it authenticates the person from
-          their session cookie, which the browser holds and this app never
-          sees. Leaving the field would invite somebody to type a credential
-          into a box that is read by nothing.
-          
-          A previously typed secret is still in the document — the schema field
-          outlives this input and is removed by its own version bump — and the
-          note below says so rather than letting it sit there unmentioned.
-        */}
         {!hasSecret ? null : (
           <p className={FIELD_DESCRIPTION}>
             This device still has an old sync secret saved from before the service had accounts. It is no longer sent
@@ -296,10 +198,6 @@ export function SyncSettings({ doc, username }: { readonly doc: StateDoc; readon
         </SecondaryButton>
       </div>
 
-      {/* Offered only where `checkSync` has said the remote is empty or behind.
-          There is no button for the other direction anywhere in this app: it would
-          discard local sessions, and no automatic rule can know whether that is
-          what somebody wanted. */}
       {described?.canBackUp === true ? (
         <div className="mt-[var(--sp-2)]">
           <SecondaryButton onClick={() => backup.mutate(doc)}>

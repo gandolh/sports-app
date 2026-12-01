@@ -1,93 +1,8 @@
-/**
- * The four endpoints, as schemas — **one declaration per wire shape, read by the
- * service's validator and by the type checker.**
- *
- * ── Why this file exists, and why the workspaces move deliberately did not create it ────
- *
- * The workspaces move built the `shared/` workspace and stopped short of this file on
- * purpose: an empty `api.ts` would have been a placeholder pretending to be a
- * contract, and the wire shapes were still hand-checked in
- * the service's own file at the time (it is `server/src/` now). The Fastify move put the service on Fastify,
- * whose validation is schema-driven, so there is finally a *consumer* for a schema
- * — and the point of putting it here rather than in `server/` is that one
- * declaration now produces both the runtime guard and the TypeScript type
- * (`corpus/wiki/technical-decisions.md § "Three npm workspaces"`).
- *
- * ── TypeBox, not hand-written JSON Schema, and not Zod ──────────────────────
- *
- * A `Type.Object({...})` value *is* a JSON Schema object, so Fastify's AJV reads
- * these directly with no adapter, and `Static<typeof X>` gives the TypeScript type
- * from the same expression. Hand-written JSON Schema plus a separately maintained
- * interface would recreate exactly the duplication `shared/` was created to
- * delete — two declarations of one fact, kept in step by nobody. Zod would work
- * through a type provider, but it produces its own schema language and would need
- * a conversion step to reach AJV.
- *
- * It also satisfies the hard constraint on this package: TypeBox is pure data and
- * pure functions, so nothing here reaches for `node:` or the DOM. The
- * *compilation* of these schemas into validators happens in the service, not
- * here — `TypeCompiler` generates code with `new Function`, which is a runtime
- * capability a strict Content-Security-Policy can withhold, and this package has
- * to behave identically in a browser.
- *
- * ── What is deliberately NOT here ───────────────────────────────────────────
- *
- * **No schema for the whole `StateDoc`.** `PUT /api/state` validates exactly three
- * fields (see `StateDocumentEnvelope`) and the client codec owns the canonical
- * shape. A schema here that described every field would make the service a second
- * source of truth for the document, and — worse — it would reject a document from
- * a *future* `schemaVersion` that the service is supposed to store blindly. There
- * is a test that a document from an unknown version round-trips.
- *
- * That is not a hypothetical any more. v4 arrived and **nothing in this file or in
- * `server/` changed**, which is the design working: the service never held a list
- * of versions it accepts, so there was no list to add 4 to. v5 arrived the same
- * way. Migration is the client's, in `client/src/persistence/codec.ts`, and the
- * service's contribution is to store every version faithfully enough that the
- * client can migrate it later. Since v5 that includes not migrating: the v4 → v5
- * step moves stored counters and must run once, on the client, never here too.
- *
- * **No schema for `ExerciseRecord.logged` either**, and that one is a rule rather
- * than an omission. `history` is `Type.Array(Type.Unknown())`; logged values cross
- * the wire as opaque numbers the service copies and never reads. No route may sum,
- * index, or index-on them — a SQL aggregate over `logged` would make the service a
- * consumer of the programme, which is the same line `Rung` is kept on the other
- * side of (see `types.ts`, "ids cross the wire, content does not").
- *
- * **No credential of any kind is declared here, and none can be.** The login
- * body that used to be described in this file is gone: identity is Ward's, and
- * the browser proves it with a cookie rather than a body this package would
- * have to name. A password never reaches this repository at all now, which is a
- * stronger statement than the old one — that a login body was accepted without
- * the field being named.
- */
 import { Type, type Static } from "@sinclair/typebox";
 import { USERNAME_PATTERN, USERNAME_RULE } from "./username.ts";
 
-// ─── Where the routes live ──────────────────────────────────────────────────
-//
-// These were written twice — once in the service, once in
-// `client/src/persistence/sync.ts` under a comment reading "mirrors
-// the service". The service now imports them from here; the client's
-// copy is still its own, because the Fastify move may not touch `client/`. That leaves the
-// same two copies as before rather than adding a third, and puts the definition
-// somewhere the client can delete its copy *into*.
-
 export const HEALTH_PATH = "/api/health";
 export const STATE_PATH = "/api/state";
-
-/*
- * `SECRET_HEADER`, `LOGIN_PATH` and `USER_PARAM` are gone (2026-09-06).
- *
- * The first two went with the shared secret and the login route. `USER_PARAM`
- * is the interesting one: `?user=` was how a caller said whose stream a request
- * was about, because the service had no way to know who was calling. It reads
- * the session's subject now, so there is nothing left to name — and the
- * parameter is removed rather than kept-and-ignored, because a parameter that
- * still exists looks like it still selects something.
- */
-
-// ─── The username, as a schema ──────────────────────────────────────────────
 
 /**
  * The one username rule, expressed for a validator.
@@ -105,8 +20,6 @@ export const Username = Type.String({
   description: USERNAME_RULE,
 });
 
-// ─── GET /api/health ────────────────────────────────────────────────────────
-
 /**
  * Exactly one key, and `additionalProperties: false` so the serialiser enforces
  * it.
@@ -118,16 +31,6 @@ export const Username = Type.String({
  */
 export const HealthResponse = Type.Object({ status: Type.Literal("ok") }, { additionalProperties: false });
 export type HealthResponse = Static<typeof HealthResponse>;
-
-// ─── /api/state ─────────────────────────────────────────────────────────────
-
-/*
- * There is no query schema.
- *
- * `StateQuery` described `?user=`, which was the only schema-validated input
- * this service had. The stream key is the session's subject now, so the query
- * string carries nothing and there is nothing for a validator to reject.
- */
 
 /**
  * **The shallow check, and deliberately nothing more.** Three fields, because
@@ -174,8 +77,6 @@ export const SnapshotReceipt = Type.Object(
   { additionalProperties: false },
 );
 export type SnapshotReceipt = Static<typeof SnapshotReceipt>;
-
-// ─── Errors ─────────────────────────────────────────────────────────────────
 
 /**
  * Every non-2xx body on every route: one `error` string, and on a `413` the limit

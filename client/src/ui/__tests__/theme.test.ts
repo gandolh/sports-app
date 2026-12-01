@@ -1,7 +1,4 @@
 // @vitest-environment jsdom
-//
-// The Light / Dark / System switch: what a first visit shows, what the blocking script in
-// `index.html` stamps, and that the browser-bar colour it sets is the page colour `tokens.css` has.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import indexHtml from "../../../index.html?raw";
 import tokens from "../tokens.css?raw";
@@ -16,7 +13,6 @@ function stubDarkOs(dark: boolean): void {
   }));
 }
 
-/** Run the page's own blocking script against the current document, as the browser would. */
 function runBootScript(): void {
   const script = /<script>([\s\S]*?)<\/script>/.exec(indexHtml)?.[1];
   if (script === undefined) throw new Error("index.html has no blocking script");
@@ -73,7 +69,6 @@ describe("a stored choice", () => {
 });
 
 describe("the browser-bar colours are the page colours", () => {
-  // `<meta>` can't read a custom property, so the two hex values in index.html are copies of `--bg`.
   it("matches --bg in tokens.css, light and dark", () => {
     const light = /^:root\s*\{[^}]*?--bg:\s*(#[0-9a-f]{6})/m.exec(tokens)?.[1];
     const dark = /:root\[data-theme="dark"\]\s*\{[^}]*?--bg:\s*(#[0-9a-f]{6})/.exec(tokens)?.[1];

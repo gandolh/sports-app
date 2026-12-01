@@ -7,26 +7,9 @@ import { ChevronIcon, PatternIcon } from "./icons.tsx";
 import { itemName, rungSummary, targetLabel, targetText } from "./format.ts";
 import { useWide } from "./useMedia.ts";
 
-/**
- * The session as Today shows it: the first exercise open, the rest in a list.
- *
- * ── Up first, and then ──────────────────────────────────────────────────────
- *
- * The first exercise is the one the person is about to do, so it gets the figure
- * (the Squat rig, or whichever the rung names) and its cue sentence in plain
- * sight, with no toggle to find. The others are one row each — a glyph, the name,
- * the target — and a row opens in place to its numbered cues. Both are the
- * prescription as it was: nothing here reads what was logged.
- *
- * Every name wraps to two lines at most and is never cut: "Glute bridge, 2-second
- * hold at the top" is the longest and a clipped name is a different exercise.
- */
-
 interface Words {
   readonly cues: readonly string[];
-  /** The line read before starting, on the few rungs that carry one. */
   readonly safety: string | undefined;
-  /** The numbered steps: every cue but the safety line. */
   readonly steps: readonly string[];
 }
 
@@ -47,7 +30,6 @@ function metaOf(item: PrescribedItem): string {
   return `${item.sets} sets${rung === null ? "" : ` · ${rung}`}`;
 }
 
-/** One tick a rung: where this one sits on its ladder. */
 function RungTicks({ item }: { readonly item: PrescribedItem }) {
   if (item.type === "cardio") return null;
   const total = LADDERS[item.pattern].rungs.length;
@@ -122,7 +104,6 @@ export function UpFirst({ item }: { readonly item: PrescribedItem }) {
   );
 }
 
-/** One row of the Then list: a native `details`, so it opens in place with no script. */
 export function ThenRow({ item }: { readonly item: PrescribedItem }) {
   const wide = useWide();
   const cardio = item.type === "cardio";

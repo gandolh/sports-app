@@ -5,22 +5,15 @@ import { midProgram } from "./fixtures.ts";
 
 describe("the rotation", () => {
   it("has three slots: Push, Legs, Cardio", () => {
-    // Hard-coded on purpose. A silently added or dropped slot changes every
-    // pattern's sessions-per-week and therefore every number in the programme.
     expect(ROTATION).toHaveLength(3);
     expect(ROTATION.map((s) => s.label)).toEqual(["Push", "Legs", "Cardio"]);
   });
 
   it("puts cardio immediately AFTER legs and never before it", () => {
-    // The locked reason this sequence exists: the concurrent-training literature
-    // cares about strength-before-conditioning, and with daily training the order
-    // is the only thing left to optimise. corpus/wiki/decisions.md.
     const legs = ROTATION.findIndex((s) => s.label === "Legs");
     const cardio = ROTATION.findIndex((s) => s.cardio);
     expect(legs).toBeGreaterThanOrEqual(0);
     expect(cardio).toBe(legs + 1);
-    // And the slot after cardio (wrapping) is not legs again, or legs would be
-    // sandwiched and lose its 48h.
     expect(slotAt(cardio + 1).label).not.toBe("Legs");
   });
 
@@ -45,8 +38,6 @@ describe("the rotation", () => {
 
   it("trains the daily block in every slot, and only there", () => {
     expect(DAILY_BLOCK).toEqual(["core", "pull"]);
-    // Disjoint from every slot's own patterns: if a slot also listed `core`, the
-    // counter would be incremented twice for one session's work.
     for (const slot of ROTATION) {
       for (const pattern of slot.patterns) {
         expect(DAILY_BLOCK, `${slot.label} duplicates the daily block`).not.toContain(pattern);
@@ -55,9 +46,6 @@ describe("the rotation", () => {
   });
 
   it("trains each rotating pattern once per turn, which is what 14 assumes", () => {
-    // `SESSIONS_PER_RUNG_ROTATING = 14` is "2.3 sessions/week × 6 weeks". That
-    // 2.3 is one appearance in a three-slot rotation. If a pattern ever appeared
-    // twice, 14 would silently become the wrong number.
     const counts = new Map<string, number>();
     for (const slot of ROTATION) {
       for (const p of slot.patterns) counts.set(p, (counts.get(p) ?? 0) + 1);
@@ -73,13 +61,10 @@ describe("slotAt", () => {
     expect(slotAt(1).label).toBe("Legs");
     expect(slotAt(2).label).toBe("Cardio");
     expect(slotAt(3).label).toBe("Push");
-    // 100 mod 3 = 1.
     expect(slotAt(100).label).toBe("Legs");
   });
 
   it("survives a hand-edited negative position rather than throwing", () => {
-    // The state file is expected to be hand-edited, so out-of-range input is a
-    // normal case, not a bug to crash on. Positive modulo: -1 → 2, -3 → 0.
     expect(slotAt(-1).label).toBe("Cardio");
     expect(slotAt(-2).label).toBe("Legs");
     expect(slotAt(-3).label).toBe("Push");
@@ -128,9 +113,6 @@ describe("guards", () => {
 
 describe("the v2 contract is gone, not deprecated", () => {
   it("exports no cycle, ladder-state or effort machinery", () => {
-    // Cheap, and it is the one thing that would silently reintroduce a locked
-    // decision if a stale branch were merged. Every name here was deleted by
-    // design and has no replacement.
     for (const gone of ["CYCLE", "CYCLE_DAYS", "cycleDayAt", "isCycleDay"]) {
       expect(contract, `${gone} came back`).not.toHaveProperty(gone);
     }
@@ -144,8 +126,6 @@ describe("the v2 contract is gone, not deprecated", () => {
 
 describe("midProgram fixture", () => {
   it("puts every pattern at a distinguishable point", () => {
-    // The fixture's whole job: a screen that renders one pattern's rung for
-    // another must fail rather than pass by coincidence.
     const counts = PATTERNS.map((p) => midProgram.sessionsDone[p]);
     expect(new Set(counts).size).toBeGreaterThan(1);
     for (const n of counts) expect(Number.isInteger(n) && n >= 0).toBe(true);
@@ -160,8 +140,6 @@ describe("midProgram fixture", () => {
       "settings",
       "username",
     ]);
-    // `sessionsCompleted` was derivable from history.length and is gone; nothing
-    // in v3 stores a number that can drift from the thing it counts.
     expect(midProgram).not.toHaveProperty("sessionsCompleted");
     expect(midProgram).not.toHaveProperty("ladders");
   });
@@ -183,8 +161,6 @@ describe("midProgram fixture", () => {
   });
 
   it("records exactly the patterns each recorded slot trained", () => {
-    // Guards against a fixture that drifts from the rotation and silently makes
-    // the UI tests meaningless.
     for (const session of midProgram.history) {
       const expected = [...slotAt(session.position).patterns, ...DAILY_BLOCK].sort();
       const recorded = session.exercises.map((e) => e.pattern).sort();

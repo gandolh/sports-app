@@ -8,22 +8,14 @@ export interface RadioOption<Value extends string> {
 }
 
 export interface RadioGroupProps<Value extends string> {
-  /** The group's accessible name. */
   readonly label: string;
   readonly options: readonly RadioOption<Value>[];
   readonly value: Value;
   readonly onValueChange: (value: Value) => void;
-  /** Layout of the row or grid the options sit in. */
   readonly className?: string;
-  /** Added to each option's box, for a size or a type scale. */
   readonly optionClassName?: string;
 }
 
-/**
- * One choice from a few, kept on this device. Tab enters the group once, and arrow keys move and
- * choose: nothing is written anywhere a stray arrow press could hurt, so trying each option with
- * the arrows is the point. One option is always chosen.
- */
 export function RadioGroup<Value extends string>({
   label,
   options,

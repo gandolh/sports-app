@@ -1,16 +1,3 @@
-/**
- * Accounts, the guard, the session call, and the Ward routes being wired.
- *
- * Over a real HTTP socket and a real SQLite file, with the vendored library as
- * shipped. The only fake is Ward itself: `createWardClient` takes a `fetch`, and
- * the one handed to it here answers discovery and the 30-second session check
- * the way Ward does, so the routes are exercised without a container. The flow
- * against a real Ward is the library's own suite and the boot check in the brief.
- *
- * Why this file exists beside `app.test.ts`: that one is about the
- * document and its stream, and signs in through a fixture. This one is about
- * *getting* a session and what the app does with it, with no fixture in the way.
- */
 import { afterEach, describe, expect, it } from "vitest";
 import { generateKeyPairSync } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -41,7 +28,6 @@ afterEach(async () => {
   for (const stop of pending.reverse()) await stop();
 });
 
-/** An Ed25519 key in the shape Ward's seed writes into `WARD_OIDC_CLIENT_KEY`. */
 function clientKeyEnvValue() {
   const { privateKey } = generateKeyPairSync("ed25519");
   const jwk = privateKey.export({ format: "jwk" });
@@ -57,12 +43,6 @@ function json(status: number, body: unknown) {
   });
 }
 
-/**
- * A stand-in for Ward's HTTP surface: discovery, and `/session-status`.
- *
- * `status` is what the 30-second check answers, and `down` makes every call fail
- * the way a stopped Ward does.
- */
 function fakeWard() {
   const state = { down: false, active: true, calls: [] as string[] };
   const fetchImpl = async (input: string | URL | Request) => {
@@ -87,9 +67,6 @@ function fakeWard() {
   return { state, fetch: fetchImpl };
 }
 
-/**
- * Start the service the way `main` assembles it, over a fresh database.
- */
 async function startService(options: { ward?: boolean; apiPrefix?: string; fetch?: typeof fetch } = {}) {
   const root = mkdtempSync(join(tmpdir(), "sports-app-auth-"));
   const store = openSnapshotStore({ file: join(root, "db", "app.db") });
@@ -130,7 +107,6 @@ async function startService(options: { ward?: boolean; apiPrefix?: string; fetch
   return { base, store, accounts, auth, post };
 }
 
-/** `name=value` out of a `Set-Cookie` header, ready to send back. */
 function cookieFrom(response: Response) {
   const header = response.headers.get("set-cookie") ?? "";
   return header.split(";")[0] ?? "";
@@ -148,8 +124,6 @@ function docText(username: string, sessions: number) {
   )}\n`;
 }
 
-// ─── Local sign-in ──────────────────────────────────────────────────────────
-
 describe("local sign-in, with Ward not configured at all", () => {
   it("signs a seeded user in, and the session cookie opens their own stream", async () => {
     const { base, store, post } = await startService();
@@ -161,15 +135,11 @@ describe("local sign-in, with Ward not configured at all", () => {
     expect(body.user).toMatchObject({ username: "alice", hasPassword: true });
     expect(body.ward).toEqual({ enabled: false, linked: false });
 
-    // The cookie is the app's own, scoped to the API as the browser sees it.
     const setCookie = login.headers.get("set-cookie") ?? "";
     expect(setCookie).toContain(`${SESSION_COOKIE_NAME}=`);
     expect(setCookie).toContain("Path=/api");
     expect(setCookie).toMatch(/HttpOnly/i);
 
-    // The same cookie reads and writes the state stream. This also proves the
-    // auth routes (parsed JSON) and the state routes (raw string) live side by
-    // side: the PUT body is stored byte for byte.
     const cookie = cookieFrom(login);
     const text = docText("alice", 2);
     const put = await fetch(`${base}/api/state`, {
@@ -207,7 +177,6 @@ describe("local sign-in, with Ward not configured at all", () => {
     await seedAccount({ username: "alice", password: PASSWORD, store });
     const cookie = cookieFrom(await post("/api/auth/login", { username: "alice", password: PASSWORD }));
 
-    // ward-auth 0.4.0 turns `POST <prefix>/username` on by default; this app turns it off.
     const response = await post("/api/auth/username", { username: "bob" }, { cookie });
     expect(response.status).toBe(404);
     expect(await accounts.findUserByUsername("alice")).toBeDefined();
@@ -224,8 +193,6 @@ describe("local sign-in, with Ward not configured at all", () => {
     expect((await fetch(`${base}/api/state`, { headers: { cookie } })).status).toBe(401);
   });
 });
-
-// ─── The guard ──────────────────────────────────────────────────────────────
 
 describe("the guard", () => {
   it("answers 401 to every route but the allowlist, real or invented", async () => {
@@ -264,7 +231,6 @@ describe("the guard", () => {
 
   it("refuses a session whose username the document schema cannot hold", async () => {
     const { base, accounts } = await startService();
-    // The library accepts what the document schema does not: uppercase.
     const user = await accounts.createUser({ username: "Alice", password: PASSWORD, role: "user" });
     const { token } = await accounts.startSession(user.id);
     const cookie = `${SESSION_COOKIE_NAME}=${token}`;
@@ -273,7 +239,6 @@ describe("the guard", () => {
     expect(state.status).toBe(401);
     expect(await state.json()).toEqual({ error: "unauthorized", reason: UNSUPPORTED_USERNAME });
 
-    // And the session call says why, so the login page can word it.
     const session = (await (await fetch(`${base}/api/auth/session`, { headers: { cookie } })).json()) as Record<
       string,
       unknown
@@ -283,15 +248,7 @@ describe("the guard", () => {
   });
 });
 
-// ─── The session call that fixes the loop ───────────────────────────────────
-
 describe("GET /api/auth/session", () => {
-  /*
-   * The sign-in loop: after Ward's callback the browser held a valid cookie and
-   * the client held no username, and nothing could ask the service who the
-   * cookie belonged to. This is that question. The client writes the answer to
-   * the one place the route guards read.
-   */
   it("says who the cookie belongs to, and nobody when there is none", async () => {
     const { base, store, post } = await startService();
     await seedAccount({ username: "alice", password: PASSWORD, store });
@@ -310,14 +267,11 @@ describe("GET /api/auth/session", () => {
   });
 });
 
-// ─── The stream follows the local username ──────────────────────────────────
-
 describe("the snapshot stream follows the local username, never the Ward one", () => {
   it("keys a Ward user suffixed because their name was taken by the suffixed name", async () => {
     const { base, store, accounts } = await startService();
     await seedAccount({ username: "alice", password: PASSWORD, store });
 
-    // A first Ward sign-in for a different person who is also called alice.
     const identities = createWardIdentities({ accounts });
     const { user, created } = await identities.userForSignIn({
       subject: "ward-subject-of-a-stranger",
@@ -333,14 +287,12 @@ describe("the snapshot stream follows the local username, never the Ward one", (
     const cookie = `${SESSION_COOKIE_NAME}=${token}`;
     const headers = { cookie, "content-type": "application/json" };
 
-    // Their document says `alice-2`, and that is the stream it lands in.
     expect((await fetch(`${base}/api/state`, { method: "PUT", headers, body: docText("alice-2", 1) })).status).toBe(
       200,
     );
     expect(store.latest("alice-2")).not.toBeNull();
     expect(store.latest("alice")).toBeNull();
 
-    // A document under the Ward name is somebody else's stream and is refused.
     const mismatched = await fetch(`${base}/api/state`, {
       method: "PUT",
       headers,
@@ -372,14 +324,10 @@ describe("streams keyed by a Ward subject, from before accounts existed", () => 
     store.insert({ username: "local", docJson: docText("local", 1), historyLength: 1, schemaVersion: 5 });
 
     expect(await linkWardStreams(store, accounts)).toEqual([SUBJECT]);
-    // Idempotent: a second boot links nothing and breaks nothing.
     expect(await linkWardStreams(store, accounts)).toEqual([]);
 
-    // Only a subject is linked. `local` is a name, and is left to the seed.
     expect(await orphanStreamNames(store, accounts)).toEqual(["local"]);
 
-    // The person's first "Sign in with Ward" finds the linked account rather than
-    // creating a `alice` with an empty stream.
     const identities = createWardIdentities({ accounts });
     const { user, created } = await identities.userForSignIn({
       subject: SUBJECT,
@@ -392,7 +340,6 @@ describe("streams keyed by a Ward subject, from before accounts existed", () => 
     expect(user.username).toBe(SUBJECT);
     expect(await accounts.findUserByUsername("alice")).toBeUndefined();
 
-    // And their stream carries on: same key, same history, a new snapshot on top.
     const { token } = await accounts.startSession(user.id);
     const headers = { cookie: `${SESSION_COOKIE_NAME}=${token}`, "content-type": "application/json" };
     const before = await fetch(`${base}/api/state`, { headers });
@@ -418,14 +365,12 @@ describe("streams keyed by a Ward subject, from before accounts existed", () => 
     store.insert({ username: SUBJECT, docJson: docText(SUBJECT, 2), historyLength: 2, schemaVersion: 5 });
     expect(await linkWardStreams(store, accounts)).toEqual([SUBJECT]);
 
-    // Unlinking needs a local password, as in settings.
     const identities = createWardIdentities({ accounts });
     await accounts.setPassword(SUBJECT, PASSWORD);
     await identities.unlink(SUBJECT);
     expect(await identities.findUserBySubject(SUBJECT)).toBeUndefined();
     expect(await accounts.findUserById(SUBJECT)).toBeDefined();
 
-    // The reboot: the user row stays, the link is gone, and nothing is re-linked.
     await expect(linkWardStreams(store, accounts)).resolves.toEqual([]);
     expect(await identities.findUserBySubject(SUBJECT)).toBeUndefined();
     expect((await accounts.findUserById(SUBJECT))?.username).toBe(SUBJECT);
@@ -444,8 +389,6 @@ describe("streams keyed by a Ward subject, from before accounts existed", () => 
   });
 });
 
-// ─── Ward ───────────────────────────────────────────────────────────────────
-
 describe('"Sign in with Ward" is wired', () => {
   it("starts the flow at the Ward issuer, with the callback the config names", async () => {
     const ward = fakeWard();
@@ -460,7 +403,6 @@ describe('"Sign in with Ward" is wired', () => {
     expect(target.searchParams.get("redirect_uri")).toBe("http://localhost:5173/api/auth/ward/callback");
     expect(target.searchParams.get("code_challenge_method")).toBe("S256");
 
-    // The flow cookie is scoped to the callback, which is under the API prefix.
     expect(response.headers.get("set-cookie")).toContain(`${SESSION_COOKIE_NAME}_ward=`);
   });
 
@@ -472,8 +414,6 @@ describe('"Sign in with Ward" is wired', () => {
     const flowCookie = cookieFrom(start);
     const state = new URL(((await start.json()) as { url: string }).url).searchParams.get("state") ?? "";
 
-    // What Ward answers for an account with no sports-app grant (or one that
-    // pressed "Back to the app"): the OAuth error, on the redirect URI.
     const callback = await fetch(
       `${base}/api/auth/ward/callback?error=access_denied&state=${encodeURIComponent(state)}`,
       { headers: { cookie: flowCookie }, redirect: "manual" },
@@ -482,7 +422,6 @@ describe('"Sign in with Ward" is wired', () => {
     const landed = new URL(callback.headers.get("location") ?? "");
     expect(landed.pathname).toBe("/sports-app/login");
     expect(landed.searchParams.get("ward_error")).toBe("access_denied");
-    // One page with a sentence on it, not a loop: no session was started.
     expect(callback.headers.getSetCookie().some((c) => c.startsWith(`${SESSION_COOKIE_NAME}=`))).toBe(false);
   });
 
@@ -503,7 +442,6 @@ describe('"Sign in with Ward" is wired', () => {
   });
 
   describe("linking and unlinking ask for the local password", () => {
-    /** Alice signed in with her password, and (optionally) already linked to a Ward account. */
     async function signedInAlice(linked: boolean) {
       const ward = fakeWard();
       const service = await startService({ ward: true, fetch: ward.fetch });
@@ -577,7 +515,6 @@ describe('"Sign in with Ward" is wired', () => {
     const { base, post, store } = await startService({ ward: true, fetch: ward.fetch });
     await seedAccount({ username: "alice", password: PASSWORD, store });
 
-    // Local sign-in never calls Ward.
     expect((await post("/api/auth/login", { username: "alice", password: PASSWORD })).status).toBe(200);
     expect((await fetch(`${base}/api/health`)).status).toBe(200);
 
@@ -605,8 +542,6 @@ describe('"Sign in with Ward" is wired', () => {
   });
 
   it("refuses to boot when the redirect URI and the cookie path disagree", async () => {
-    // As the real process, because the refusal is the process not starting: it is
-    // what stops a deploy that registered one prefix and configured another.
     const root = mkdtempSync(join(tmpdir(), "sports-app-boot-"));
     cleanups.push(() => rmSync(root, { recursive: true, force: true }));
     const child = spawn(process.execPath, [join(PROJECT_ROOT, "server", "src", "server.ts")], {
@@ -618,7 +553,6 @@ describe('"Sign in with Ward" is wired', () => {
         WARD_OIDC_ISSUER: ISSUER,
         WARD_OIDC_CLIENT_ID: "sports-app",
         WARD_OIDC_CLIENT_KEY: clientKeyEnvValue(),
-        // Registered for the deploy's prefix, while this process has none.
         WARD_OIDC_REDIRECT_URI: "http://localhost:5173/sports-app-api/api/auth/ward/callback",
       },
       stdio: ["ignore", "pipe", "pipe"],
@@ -634,7 +568,6 @@ describe('"Sign in with Ward" is wired', () => {
 });
 
 describe("a session that began with Ward is checked, and a local one is not", () => {
-  /** A user created the way a first Ward sign-in creates one, with a live Ward session. */
   async function wardUser(accounts: Accounts, subject = "ward-subject-1") {
     const identities = createWardIdentities({ accounts });
     const { user } = await identities.userForSignIn({
@@ -655,8 +588,6 @@ describe("a session that began with Ward is checked, and a local one is not", ()
 
     expect((await fetch(`${base}/api/state`, { headers: { cookie } })).status).toBe(404);
 
-    // The check is cached for 30 seconds; a second client sees the revoke by
-    // asking afresh, which is what the bound is.
     ward.state.active = false;
     const { base: other, accounts: otherAccounts } = await startService({
       ward: true,
@@ -684,8 +615,6 @@ describe("a session that began with Ward is checked, and a local one is not", ()
     expect((await fetch(`${base}/api/state`, { headers: { cookie: localCookie } })).status).toBe(404);
   });
 });
-
-// ─── Configuration ──────────────────────────────────────────────────────────
 
 describe("readAuthConfig", () => {
   const ward = () => ({
@@ -715,7 +644,6 @@ describe("readAuthConfig", () => {
     });
     expect(config.cookiePath).toBe("/sports-app-api/api");
     expect(config.loginPath).toBe("/elsewhere/login");
-    // The origin is the redirect URI's own unless one is given.
     expect(config.publicOrigin).toBe("https://example.com");
   });
 
@@ -740,8 +668,6 @@ describe("readAuthConfig", () => {
   });
 });
 
-// ─── The seed ───────────────────────────────────────────────────────────────
-
 describe("the seed", () => {
   async function openStore() {
     const root = mkdtempSync(join(tmpdir(), "sports-app-seed-"));
@@ -758,7 +684,6 @@ describe("the seed", () => {
     expect(await seedAccount({ username: "alice", password: PASSWORD, store })).toMatchObject({
       created: true,
     });
-    // A second run, with a different password, must not reset anything.
     expect(await seedAccount({ username: "alice", password: "a-different-password", store })).toMatchObject({
       created: false,
     });

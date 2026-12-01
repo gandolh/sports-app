@@ -1,12 +1,4 @@
 // @vitest-environment jsdom
-//
-// Signing in: the page, the session call that ends the loop, the Ward button, and
-// the account's sign-in settings.
-//
-// The vendored hooks run for real. What is faked is the service's `/api/auth/*`
-// surface (`installAuth` in the harness), handed to the client as its `fetch`, so
-// nothing here depends on a server and nothing touches the global `fetch` that the
-// sync tests count calls to.
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { StateDoc } from "@sports-app/shared/types.ts";
@@ -27,8 +19,6 @@ beforeEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
-
-// ─── Local sign-in ──────────────────────────────────────────────────────────
 
 describe("/login with a password", () => {
   it("signs in, remembers who, and goes on to the app", async () => {
@@ -66,8 +56,6 @@ describe("/login with a password", () => {
   });
 });
 
-// ─── Going on to the screen that was asked for ──────────────────────────────
-
 describe("a sign-in goes on to the screen that was asked for", () => {
   async function signInWithPassword(): Promise<void> {
     fireEvent.change(await screen.findByLabelText("Username"), { target: { value: USERNAME } });
@@ -78,7 +66,6 @@ describe("a sign-in goes on to the screen that was asked for", () => {
   it("a signed-out visit to /plan signs in to /plan, and Back does not return to /login", async () => {
     const { router } = await renderApp("/plan", { accounts: { [USERNAME]: PASSWORD } });
 
-    // The guard says where the person was going.
     expect(currentUrl(router)).toBe("/login?next=%2Fplan");
 
     await signInWithPassword();
@@ -86,8 +73,6 @@ describe("a sign-in goes on to the screen that was asked for", () => {
     await waitFor(() => expect(currentUrl(router)).toBe("/plan"));
     expect(await screen.findByText("This month")).toBeTruthy();
     expect(localStorage.getItem(SESSION_KEY)).toBe(USERNAME);
-    // The guard's redirect and the page's navigation both replace, so the tab has
-    // one entry: there is no /login behind the plan to go Back to.
     expect(router.history.canGoBack()).toBe(false);
   });
 
@@ -125,8 +110,6 @@ describe("a sign-in goes on to the screen that was asked for", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Sign in with Ward" }));
 
     await waitFor(() => expect(auth.navigations).toHaveLength(1));
-    // `/login`, not `/plan`: the page that writes the cached username is the one
-    // Ward lands on. The base is `/` under test; the deploy's is `/sports-app/`.
     expect(auth.bodies["POST /ward/start"]).toEqual({ returnTo: "/login?next=%2Fplan" });
   });
 
@@ -144,26 +127,18 @@ describe("a sign-in goes on to the screen that was asked for", () => {
   });
 });
 
-// ─── Trying again after a refused Ward sign-in ──────────────────────────────
-
 describe("a retry after a refused Ward sign-in goes on to the screen that was asked for", () => {
-  /**
-   * Where the service lands a refused sign-in (ward-auth 0.7.0): the login page,
-   * the code, and the return the sign-in was started with. No `next` of its own.
-   */
   function refusedWith(returnTo: string): string {
     return `http://localhost/login?ward_error=access_denied&ward_return_to=${encodeURIComponent(returnTo)}`;
   }
 
   it("/plan, refused at Ward, tried again and let in: /plan shows", async () => {
-    // A signed-out visit to /plan starts a Ward sign-in.
     const first = await renderApp("/plan", { ward: { enabled: true } });
     fireEvent.click(await screen.findByRole("button", { name: "Sign in with Ward" }));
     await waitFor(() => expect(first.auth.navigations).toHaveLength(1));
     const asked = first.auth.bodies["POST /ward/start"] as { returnTo: string };
     expect(asked).toEqual({ returnTo: "/login?next=%2Fplan" });
 
-    // Ward refuses, and the service lands on /login with the code and that return.
     cleanup();
     const refused = await renderApp("/login", {
       ward: { enabled: true },
@@ -171,12 +146,10 @@ describe("a retry after a refused Ward sign-in goes on to the screen that was as
     });
     expect(await screen.findByText(/Ward did not let you in here/)).toBeTruthy();
 
-    // Trying again asks for the same return.
     fireEvent.click(screen.getByRole("button", { name: "Sign in with Ward" }));
     await waitFor(() => expect(refused.auth.navigations).toHaveLength(1));
     expect(refused.auth.bodies["POST /ward/start"]).toEqual(asked);
 
-    // Ward lets them in this time, and the service lands on that return.
     cleanup();
     const { router } = await renderApp(asked.returnTo, {
       signedInAs: { username: USERNAME },
@@ -204,14 +177,11 @@ describe("a retry after a refused Ward sign-in goes on to the screen that was as
   });
 
   it.each([
-    // Off the origin: the library drops these before the page sees them.
     "//evil.example",
     "https://evil.example",
-    // On the origin, but the `next` inside fails the rules.
     "/login?next=%2F%2Fevil.example",
     "/login?next=https%3A%2F%2Fevil.example",
     "/login?next=%2Flogin",
-    // On the origin, but not this app's login page, so not a return it made.
     "/plan",
   ])("a carried return of %s is not used again", async (returnTo) => {
     const { auth } = await renderApp("/login", {
@@ -227,14 +197,7 @@ describe("a retry after a refused Ward sign-in goes on to the screen that was as
   });
 });
 
-// ─── The loop ───────────────────────────────────────────────────────────────
-
 describe("the sign-in loop", () => {
-  /*
-   * The bug: after Ward's redirect the browser held a valid cookie and no cached
-   * username, every route guard sent it to /login, and nothing on /login asked the
-   * service who the cookie belonged to. The session call is that question.
-   */
   it("ends: a live session with no cached name is remembered and lands on the app", async () => {
     expect(localStorage.getItem(SESSION_KEY)).toBeNull();
 
@@ -247,7 +210,6 @@ describe("the sign-in loop", () => {
     await waitFor(() => expect(localStorage.getItem(SESSION_KEY)).toBe(USERNAME));
     await waitFor(() => expect(currentUrl(router)).toBe("/"));
     expect(auth.calls).toContain("GET /session");
-    // It settled on the app; it is not bouncing between the two.
     expect(screen.queryByLabelText("Username")).toBeNull();
   });
 
@@ -278,8 +240,6 @@ describe("the sign-in loop", () => {
   });
 });
 
-// ─── Sign in with Ward ──────────────────────────────────────────────────────
-
 describe('"Sign in with Ward"', () => {
   it("is offered only when the service has Ward configured", async () => {
     await renderApp("/login", { ward: { enabled: false } });
@@ -298,9 +258,7 @@ describe('"Sign in with Ward"', () => {
 
     await waitFor(() => expect(auth.navigations).toHaveLength(1));
     expect(auth.calls).toContain("POST /ward/start");
-    // Nowhere was asked for, so no return either: the service lands it on /login.
     expect(auth.bodies["POST /ward/start"]).toEqual({});
-    // The URL is the service's to choose; the page does not build one.
     expect(auth.navigations[0]).toMatch(/^https:\/\/ward\.example\//);
   });
 
@@ -328,9 +286,6 @@ describe('"Sign in with Ward"', () => {
   });
 });
 
-// ─── The account's sign-in settings ─────────────────────────────────────────
-
-/** The Ward section comes first on the page; the change-password form below has a field of the same name. */
 async function wardPasswordField(): Promise<HTMLElement> {
   await screen.findByRole("button", { name: /^(Link|Unlink) Ward$/ });
   return screen.getAllByLabelText("Current password")[0] as HTMLElement;
@@ -506,9 +461,6 @@ describe("/account sign-in settings", () => {
     expect(localStorage.getItem(SESSION_KEY)).toBeNull();
     expect(fake.calls).toContain("POST /logout");
 
-    // The reload: a fresh router over the same browser and the same service, which
-    // now says nobody. The guard sends it to /login and /login stays put, so a log
-    // out cannot turn into a sign-in.
     cleanup();
     const reloaded = await renderApp("/", fake);
     await waitFor(() => expect(currentUrl(reloaded.router)).toBe("/login"));
@@ -532,7 +484,6 @@ describe("/account sign-in settings", () => {
 
   it("keeps the cached name when the service cannot be reached to log out", async () => {
     seedUser(doc());
-    // Signed in when the page loaded, unreachable by the time the button is pressed.
     const { router, auth } = await renderApp("/account", { signedInAs: { username: USERNAME } });
     const button = await screen.findByRole("button", { name: "Log out" });
 

@@ -1,14 +1,5 @@
 import { USERNAME_RULE } from "@sports-app/shared/username.ts";
 
-/**
- * What each sign-in error code says, in this app's words.
- *
- * The vendored hooks expose a stable `code` and write no copy of their own — the
- * wording is the app's. One table, so the sign-in page and the account's sign-in
- * section say the same thing about the same failure. An unknown code reads as
- * `unknown`, which is the library's own rule.
- */
-
 export interface AuthIssue {
   readonly code: string;
   readonly retryAfterSeconds?: number | undefined;

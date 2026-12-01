@@ -1,11 +1,6 @@
 import { SCREENS, expect, ready, test } from "./fixtures.ts";
 import type { Scenario } from "./fixtures.ts";
 
-/**
- * No horizontal scroll on a phone, on any screen. The page's own width is not
- * enough on its own, because the shell clips its overflow: nothing inside may
- * reach past the viewport either, and `main` may not scroll sideways.
- */
 const PHONE_SCREENS: readonly (readonly [string, string, Scenario])[] = [
   ["today", SCREENS.today, "history"],
   ["today, push day", SCREENS.today, "push"],

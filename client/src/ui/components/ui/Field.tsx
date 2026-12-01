@@ -1,13 +1,6 @@
 import { Field as BaseField } from "@base-ui/react/field";
 import type { ComponentProps } from "react";
 
-/**
- * The text field every form in the app is built from, wrapped once so Base UI is imported here and
- * nowhere else, and so two inputs on one screen can't end up a pixel apart.
- *
- * The class strings are exported for the one place that sets a note beside a field's own
- * description, outside any `Field.Root`.
- */
 export const FIELD_LABEL = "block text-meta font-semibold text-tx2";
 const FIELD_INPUT =
   "mt-[var(--sp-1)] block min-h-[var(--tap-row)] w-full rounded border border-edge " +

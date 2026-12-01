@@ -2,22 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- viewport-fit=cover so the player screen can reach into the safe areas;
-         maximum-scale is deliberately omitted (pinch-zoom must stay available). -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <!--
-      One theme-color, set to the resolved theme. The manifest carries the light
-      value, because a manifest has exactly one; this overrides it in the browser,
-      where the app is actually looked at. The blocking script below sets the dark
-      value before the first paint, and `setTheme` in `theme.ts` re-sets it from
-      `--bg` when the choice changes.
 
-      The two values are `--bg` from `ui/tokens.css`, light here and dark in the
-      script. They are the only hex literals outside that file, because `<meta>` cannot read a
-      custom property — there is no `var()` in an attribute. `noHexColors` globs
-      `client/src/**`, so this file is outside it by construction rather than by
-      exemption.
-    -->
     <meta name="theme-color" content="#e9edf1" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <!-- `default`, not `black-translucent`: translucent draws the status bar's
@@ -25,10 +11,6 @@
          iOS has no media-query form of this, so the value that stays legible in
          both themes is the one that ships. -->
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <!-- The one font, self-hosted and preloaded. Inter since the direction round
-         — `archivo-latin-var.woff2` is still on disk but nothing references it.
-         Offline-first means no font CDN, and preloading stops the first paint of
-         a 132px numeral happening in the system stack and then reflowing. -->
     <link rel="preload" href="/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
     <!--
       Theme and accent, stamped before the first paint.
@@ -63,7 +45,6 @@
         var a = localStorage.getItem("sports-app.accent");
         if (a && /^[a-z]{4,8}$/.test(a)) document.documentElement.setAttribute("data-accent", a);
       } catch (_) {
-        /* No stored preference is readable. Light, the first-visit default, is correct. */
         document.documentElement.setAttribute("data-theme", "light");
       }
     </script>

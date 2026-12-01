@@ -13,29 +13,6 @@ import { Eyebrow, SectionHeading, Shell, ShellBody, ShellRail, ShellTitle } from
 import { dayKey, sessionsByDay } from "../components/history.ts";
 import { formatLongDate, itemName, targetLabel, targetText } from "../components/format.ts";
 
-/**
- * `/plan` — a real month calendar, then the next seven **sessions**.
- *
- * Replaces `/week`, which the direction round retired along with the
- * no-dates rule it was built to keep (corpus/wiki/reversals.md). The seven-session
- * projection that used to be the whole of that screen survives unchanged as
- * "Coming up" — it is still not on the path to a first set, and it still reads
- * identically whether the next session happens tomorrow or in three weeks,
- * because the rotation still only advances on training. What changed is that this
- * screen now ALSO shows the calendar the old one refused to.
- *
- * ── Two halves, two different relationships with the clock ──────────────────
- *
- * The calendar is a report on what already happened: it reads `completedAt` off
- * local history and renders a real month, current-day included. "Coming up" is a
- * projection of what has not happened yet, and it is built by replaying
- * `recordSession` against a throwaway document — see `projectSessions` — because
- * `prescribe` is a pure function of `sessionsDone` and there is no other way to
- * ask "and then what". Neither one feeds the other: nothing the calendar shows
- * changes a single projected session, which is the whole point of the fixed
- * schedule (corpus/CLAUDE.md).
- */
-
 const NOT_A_TIMESTAMP: IsoTimestamp = "projection-only";
 const SESSIONS_AHEAD = 7;
 
@@ -43,16 +20,12 @@ function projectSessions(doc: StateDoc): readonly Prescription[] {
   const projected: Prescription[] = [];
   let cursor = doc;
   for (let step = 0; step < SESSIONS_AHEAD; step += 1) {
-    // Medium, because a variant is picked per session on the way in and
-    // projecting one would state a choice the user has not made.
     const prescription = prescribe(cursor, "medium");
     projected.push(prescription);
     cursor = recordSession(cursor, toSessionResult(prescription, NOT_A_TIMESTAMP));
   }
   return projected;
 }
-
-// ─── The calendar ───────────────────────────────────────────────────────────
 
 type DayState = "trained" | "missed" | "rest";
 
@@ -63,16 +36,9 @@ interface CalendarDay {
   readonly isToday: boolean;
 }
 
-/** Monday-first, matching `history.ts#weekProgress` — the rest of the app's week starts there too. */
 const WEEKDAY_SHORT: readonly string[] = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 const WEEKDAY_FULL: readonly string[] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-/**
- * This calendar month, Monday-first, as a flat list padded with `null` so it
- * chunks evenly into weeks of seven. `null` cells are the blank days before the
- * 1st — there is no month navigation here, so a foreign month's dates would only
- * ever be filler with nothing to show.
- */
 function buildMonth(byDay: ReadonlyMap<string, number>, now: Date): readonly (CalendarDay | null)[] {
   const year = now.getFullYear();
   const month = now.getMonth();
@@ -80,7 +46,6 @@ function buildMonth(byDay: ReadonlyMap<string, number>, now: Date): readonly (Ca
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const todayMidnight = new Date(year, month, now.getDate());
   const todayKey = dayKey(todayMidnight);
-  // `getDay()` is 0 for Sunday; shift so Monday is column 0.
   const leadingBlanks = (firstOfMonth.getDay() + 6) % 7;
 
   const cells: (CalendarDay | null)[] = [];
@@ -89,16 +54,12 @@ function buildMonth(byDay: ReadonlyMap<string, number>, now: Date): readonly (Ca
     const date = new Date(year, month, day);
     const key = dayKey(date);
     const trained = (byDay.get(key) ?? 0) > 0;
-    // "Missed" only ever means a past day. There is no date arithmetic in the
-    // domain (`slotAt`'s own comment says so), so nothing here may treat a
-    // missed day as anything other than a fact to display — see the note below.
     const state: DayState = trained ? "trained" : date < todayMidnight ? "missed" : "rest";
     cells.push({ date, key, state, isToday: key === todayKey });
   }
   return cells;
 }
 
-/** `state`/`today`, as a sentence for a screen reader — the visible cell is `aria-hidden`. */
 function cellLabel(cell: CalendarDay): string {
   const parts = [formatLongDate(cell.date)];
   if (cell.isToday) parts.push("today");
@@ -108,25 +69,11 @@ function cellLabel(cell: CalendarDay): string {
 }
 
 const CELL_FILL: Readonly<Record<DayState, string>> = {
-  // Filled and bold: the one state that is a genuine accomplishment.
   trained: "bg-accent text-on-accent font-bold",
-  // Marked, but with a hairline rather than a fill — visible without being an
-  // alarm. This is the one state the 42-day heatmap on Today deliberately does
-  // NOT have (see `Heatmap.tsx`); the honesty about what it costs lives in the
-  // note below, not in how loud the square is.
   missed: "bg-grid0 text-tx2 shadow-[inset_0_0_0_1px_var(--line2)]",
-  // Quiet. A day that has not happened yet has nothing to report — not even
-  // "upcoming", which every future day would say identically.
   rest: "bg-grid0 text-tx2",
 };
 
-/**
- * Today's ring has to read against whichever fill it lands on. `--on-accent` is
- * exactly the token built for sitting on `--accent` (`tokens.css`'s per-accent
- * ink); using the plain `--accent` ring there would draw an accent-coloured ring
- * on an accent-coloured square, which is invisible under every one of the eight
- * accents rather than under one unlucky combination.
- */
 const TODAY_RING: Readonly<Record<DayState, string>> = {
   trained: "ring-on-accent",
   missed: "ring-accent",
@@ -183,12 +130,6 @@ function CalendarGrid({ cells }: { readonly cells: readonly (CalendarDay | null)
   );
 }
 
-/**
- * The most recent missed day in the visible month, oldest-search-last, or
- * `null` if there is not one — a perfect month, or a month too young to have
- * one yet. `null` gets a note that makes the same argument without naming a day
- * that does not exist.
- */
 function mostRecentMissedDay(cells: readonly (CalendarDay | null)[]): CalendarDay | null {
   for (let index = cells.length - 1; index >= 0; index -= 1) {
     const cell = cells[index];
@@ -206,8 +147,6 @@ function missedDayNote(missed: CalendarDay | null): string {
   );
 }
 
-// ─── The route ──────────────────────────────────────────────────────────────
-
 export const planRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/plan",
@@ -223,9 +162,6 @@ function PlanRoute() {
   const { data: snapshot } = useDocument(username);
   const doc = snapshot.doc;
 
-  // One clock read, taken once per mount — same rule as `routes/index.tsx`'s
-  // `Home`: every derived value below keys off it, so a fresh instant on each
-  // render would give the calendar new keys for no reason.
   const now = useMemo(() => new Date(), []);
 
   const cells = useMemo(() => {
@@ -298,9 +234,6 @@ function PlanRoute() {
           ))}
         </ol>
 
-        {/* Every one of the seven cells contains the daily posture exercise, so
-            the notice is surfaced once at the foot of the page rather than seven
-            times inside it. Verbatim either way. */}
         <PosturalNote />
       </ShellBody>
       <TabBar active="plan" />

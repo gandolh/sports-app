@@ -1,162 +1,28 @@
-/**
- * The five ladders plus the cardio protocol, as data. Content, not logic —
- * `schedule.ts` only ever asks this file "what is rung N of pattern P, and what
- * is its target span".
- *
- * ── RUNG IDS ARE IMMUTABLE ONCE SHIPPED ─────────────────────────────────────
- *
- * Every `id` below is written verbatim into `SessionResult.history` in the
- * persisted state document. **Renaming one orphans real training records**: the
- * history entry keeps the old string, nothing in `LADDERS` matches it, and every
- * account-page total silently loses that exercise. Adding a rung is fine;
- * renaming or reusing an id is not. **A rung whose movement changes gets a NEW
- * id** — that is why the floor-only fix below retired `push-01-hands-high`,
- * `push-02-hands-low`, `push-07-feet-elevated`,
- * `hinge-04-single-leg-feet-elevated`, `hinge-05-nordic-negative` and
- * `hinge-06-nordic-negative-long-eccentric` rather than repointing them, and why
- * `findRungById` must keep returning `undefined` for them instead of throwing.
- *
- * Convention (asserted in the tests): `<pattern>-<NN>-<slug>`, where `NN` is the
- * rung's 1-based position zero-padded to two digits and `slug` is lower-kebab.
- * `schedule.ts` indexes by array position and never parses an id, so `NN` is for
- * humans reading a hand-edited state file — and for the cue text, where "rung 6"
- * means the rung numbered `06`.
- *
- * **`NN` therefore records the position a rung SHIPPED at, not its current array
- * index**, and the two diverge the moment a rung in the middle is retired. The
- * push ladder is the live case: rung 7 is gone, so `push-08-diamond-hands` sits at
- * index 7. Renumbering it would rename an id, which is the one thing that is never
- * allowed. The tests assert `NN` is unique and strictly increasing within a
- * ladder, not that it equals `index + 1`.
- *
- * **A rung inserted between two shipped rungs takes the lower one's `NN` plus a
- * letter.** The in-between rungs put one rung into each of the three big steps, and there is
- * no free number between `03` and `04`. So the new push rung is `push-03a-…`: it
- * sorts after rung 3 and before rung 4, no shipped id moves, and the cue text can
- * call it "rung 3a". Inserting a rung shifts the array index of every rung above
- * it, and position is stored as a session count, so an insertion also needs a
- * state-document migration (`codec.ts`, v4 → v5). Without one, everyone above the
- * insertion would silently drop back one exercise.
- *
- * ── FLOOR ONLY. TOWELS AND THE FLOOR ────────────────────────────────────────
- *
- * Zero equipment means zero *furniture* too: no chair, couch, sofa, bed, stair,
- * doorframe, table, counter or windowsill in any cue. A test greps for exactly
- * those words and fails on a hit. Walls, folded towels, blankets and a book are
- * the whole prop list — they are what every room has and what nobody has to buy.
- *
- * ── WHY THE CUES ARE THIS LONG ──────────────────────────────────────────────
- *
- * A rung is *one movement plus a modifier*, so adjacent rungs share a pose and a
- * figure. Rung 3 and rung 4 of the squat ladder look identical in a drawing. Only
- * the cue text can distinguish them, and if it fails to, the user performs both
- * the same way and progression becomes placebo. So each rung's cues cover:
- *
- *   1. setup — hand/foot position, and on a `safetyCritical` rung the safety
- *      check, because `cues[0]` is what the four-screen shell renders first and separated
- *   2. movement standard — where the rep starts and ends
- *   3. the modifier, **located inside the rep** — never "3s down + 2s pause",
- *      always "three seconds down, then hold still two seconds at the bottom"
- *   4. the failure signal — the sentence that says *stop the set*
- *
- * Two conventions follow from that and are deliberate, not verbose:
- *
- *   - **Every rung states its tempo explicitly, even when the tempo is normal.**
- *     Silence about tempo is how a modifier leaks forward into a rung that should
- *     not carry it (push 8, squat 6) or gets dropped from one that should
- *     (squat 5). "Steady tempo, no pause" is information.
- *   - **A rung whose only difference from its neighbour is a pause or a count
- *     names that neighbour and says what changed.** "Rung 4" means the rung
- *     numbered `04` in its id — the same 1-based number a person sees in the state
- *     file. A cross-reference never *replaces* an absolute instruction, because
- *     the card on screen only ever shows the current rung: every rung restates
- *     its own setup and its own tempo in full.
- *
- * `figureId` names one of the five base pose pairs (push · squat · hinge · prone ·
- * plank). Rungs within a ladder share one pose by design; the per-rung difference
- * is an overlay plus the cues above.
- */
 import type { CardioProtocol, Ladder, Rung } from "./types.ts";
 import type { Pattern, Range } from "@sports-app/shared/types.ts";
 
-// ─── The law: how long a rung takes ─────────────────────────────────────────
-
-/**
- * **A rung takes about six weeks, on every ladder.** These two numbers are that
- * sentence, not tuning knobs: `sessions of the pattern per week × 6`.
- *
- * A rotating pattern (push, squat, hinge) is trained once per three-slot rotation
- * — 2.3×/week at one session a day — so 14. The daily block (core, pull) is
- * trained 7×/week, so 42. Read as bare numbers they look arbitrary; they are the
- * only two values consistent with the law (corpus/wiki/progression-engine.md).
- *
- * Re-tuning either is the *one* number in the programme with no evidence behind
- * it (corpus/wiki/open-questions.md #1), and it is deliberately cheap to change:
- * nothing stored depends on it, so a re-tune moves everyone's target without
- * invalidating a single persisted record.
- */
 export const SESSIONS_PER_RUNG_ROTATING = 14;
 export const SESSIONS_PER_RUNG_DAILY = 42;
 
-// ─── Target spans ───────────────────────────────────────────────────────────
-
-/**
- * All three rep ladders run 5 → 12. **Reps cap at 12** because past ~12–15
- * bodyweight reps the adaptation drifts from strength to endurance and there is
- * no load to add; at the cap the lever switches to the next modifier.
- */
 const REPS_5_12: Range = { min: 5, max: 12 };
 
-/**
- * Hold spans, per exercise rather than per ladder, because the evidence-based
- * ceilings differ: McGill programs 10-second holds, transfer drops sharply past
- * 60s, and the L-sit is limited by the wrists rather than the abdominals
- * (corpus/wiki/programme.md#hold-caps-per-rung). The interpolation absorbs
- * differing spans for free, so re-tuning any one of these costs nothing.
- */
 const SEC_20_60: Range = { min: 20, max: 60 };
 const SEC_15_45: Range = { min: 15, max: 45 };
 const SEC_20_45: Range = { min: 20, max: 45 };
 const SEC_10_30: Range = { min: 10, max: 30 };
 
-/**
- * The side plank's, and the one span here that is a *total* rather than a
- * per-side dose: the rung splits the clock evenly between sides, so this is
- * 15→45s on each. It was 15→45 total (~7→22s per side) until 2026-07-30, which
- * sat at roughly half the published side-bridge norms of 65–97s per side —
- * open question 6, resolved by the user in favour of raising it.
- *
- * Deliberately the only rung above the 60s ceiling the front plank respects,
- * and that is not an inconsistency: no single side is ever held longer than 45s,
- * which is inside the same evidence the other caps come from.
- */
 const SEC_30_90: Range = { min: 30, max: 90 };
 
-/**
- * `<pattern>-<NN>-<slug>`, where `NN` may carry one lowercase letter for a rung
- * inserted after it shipped (`push-03a-…`). Exported so the tests and any future
- * validator check the same rule rather than two drifting copies of it.
- */
 export const RUNG_ID_PATTERN = /^(?:push|squat|hinge|core|pull)-\d{2}[a-z]?-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/**
- * What the UI must show alongside any ladder with `kind: 'postural'`. There is no
- * anchor, so the Pull slot trains scapular retraction and upper-back endurance —
- * the posture half of the imbalance — and nothing else. Saying so is a locked
- * decision with a safety rationale: presenting postural work as pull strength is
- * the misrepresentation that does real damage (corpus/wiki/programme.md).
- */
 export const POSTURAL_NOTICE =
   "Postural work, not pulling strength. With no bar or anchor, horizontal pulling " +
   "cannot be trained at home — this slot builds the upper back and shoulder-blade " +
   "control that sitting takes away. The gap is real and this app does not pretend " +
   "otherwise.";
 
-// ─── PUSH — every rung is a push-up ─────────────────────────────────────────
-
 const PUSH_RUNGS: readonly Rung[] = [
   {
-    // Was `push-01-hands-high`, a counter/windowsill push-up. New movement, new id.
     id: "push-01-wall",
     name: "Wall push-up",
     figureId: "push",
@@ -170,7 +36,6 @@ const PUSH_RUNGS: readonly Rung[] = [
       "Stop the set the moment your hips sag or your lower back arches, even if your arms still feel fresh — that is failure of the plank, which is half of a push-up.",
   },
   {
-    // Was `push-02-hands-low`, a chair/stair push-up. New movement, new id.
     id: "push-02-knees-short-lever",
     name: "Knee push-up, knees under your hips",
     figureId: "push",
@@ -183,8 +48,6 @@ const PUSH_RUNGS: readonly Rung[] = [
       "Stop the set when your hips sag toward the floor, your back arches, or your chest stops reaching a fist off the floor.",
   },
   {
-    // Id fixed by history — do not rename. Cue 3 and the name changed when rung 2
-    // stopped being a chair push-up; the movement did not.
     id: "push-03-knees",
     name: "Knee push-up, knees set back",
     figureId: "push",
@@ -197,10 +60,6 @@ const PUSH_RUNGS: readonly Rung[] = [
       "Stop the set when your hips sag toward the floor, your back arches, or your chest stops reaching a fist off the floor. Do not finish a set on half-reps.",
   },
   {
-    // Inserted on 2026-10-07 between rung 3 and rung 4, the biggest step on this
-    // ladder: twelve knee push-ups did not make five full ones possible. Lowering
-    // is the half of a push-up you can control first, so this rung does the full
-    // push-up's lowering on your toes and keeps the press on your knees.
     id: "push-03a-3s-down-knee-press",
     name: "Slow-lowering push-up, press up from your knees",
     figureId: "push",
@@ -251,22 +110,6 @@ const PUSH_RUNGS: readonly Rung[] = [
     stopRule:
       "Stop the set when you can no longer hold the bottom still for the full two seconds without your hips dropping or your chest settling onto the floor.",
   },
-  // ── There is no rung 7, and that is deliberate ────────────────────────────
-  //
-  // `push-07-feet-elevated` needed a chair or a stair, so the floor-only fix
-  // retired it. **Do not backfill it with a pike push-up.** A pike is a vertical
-  // press, not a push-up plus a modifier, and "a rung is one movement plus a
-  // modifier, never a different exercise" is a project invariant
-  // (corpus/wiki/decisions.md). It would also cost the figure system a sixth base
-  // pose for one rung, since every rung in a ladder shares its ladder's pose.
-  //
-  // The ladder is one rung shorter as a result. The lateral-deltoid hole that
-  // leaves is already recorded as gap #6 in
-  // corpus/wiki/training-science.md#muscles-getting-nothing-ranked-by-how-much-it-matters
-  // — a known hole, not a new one, and not a reason to break the invariant.
-  //
-  // The ids below keep their original numbers: an id is immutable, so `NN` records
-  // the position a rung shipped at, not its current array index. See the header.
   {
     id: "push-08-diamond-hands",
     name: "Diamond push-up",
@@ -295,12 +138,8 @@ const PUSH_RUNGS: readonly Rung[] = [
   },
 ];
 
-// ─── SQUAT — every rung is a squat ──────────────────────────────────────────
-
 const SQUAT_RUNGS: readonly Rung[] = [
   {
-    // Id kept: the movement is still an assisted squat. Only the thing you hold
-    // changed, from a doorframe to a wall.
     id: "squat-01-assisted",
     name: "Assisted squat, fingertips on a wall",
     figureId: "squat",
@@ -364,10 +203,6 @@ const SQUAT_RUNGS: readonly Rung[] = [
       "Stop the set when your lower back rounds at the bottom, when your knees ache instead of your thighs working, or when you can no longer reach the deeper position.",
   },
   {
-    // Inserted on 2026-10-07 between rung 5 and rung 6. Two legs at twelve reps to
-    // one leg at five was the biggest step on this ladder, and most of what made
-    // it big was balance. A hand on the wall takes the balance away and leaves the
-    // leg work, the same help rung 7 already allows.
     id: "squat-05a-split-hand-on-wall",
     name: "Split squat, one hand on a wall",
     figureId: "squat",
@@ -423,15 +258,6 @@ const SQUAT_RUNGS: readonly Rung[] = [
   },
 ];
 
-// ─── HINGE — posterior chain, bridge to sliding leg curl ────────────────────
-//
-// Rungs 5–6 were couch-anchored nordic negatives until the v3 domain: the anchor
-// violated the floor-only constraint, and a hamstring cannot be anchored to a
-// floor. The sliding leg curl replaces them and is **not** a downgrade — it
-// biases *biceps femoris*, which the nordic does not, and needs nothing but a
-// floor and a towel. With the nordics gone this ladder has no rung whose failure
-// mode is injurious, so nothing here is `safetyCritical`.
-
 const HINGE_RUNGS: readonly Rung[] = [
   {
     id: "hinge-01-glute-bridge",
@@ -472,9 +298,6 @@ const HINGE_RUNGS: readonly Rung[] = [
       "Stop the set when your hips tilt, when the planted foot slides or your toes claw the floor, or when your hips stop reaching the straight line.",
   },
   {
-    // Was `hinge-04-single-leg-feet-elevated`, which put the planted heel on a
-    // chair. Pushing the heel out along the floor buys the same longer lever and
-    // the same hamstring bias with nothing under it. New movement, new id.
     id: "hinge-04-single-leg-heel-far",
     name: "Single-leg glute bridge, heel far from your hips",
     figureId: "hinge",
@@ -488,10 +311,6 @@ const HINGE_RUNGS: readonly Rung[] = [
       "Stop the set when your hips tilt, when the planted heel slides further away from you, or when your hamstring cramps rather than working hard.",
   },
   {
-    // Inserted on 2026-10-07 between rung 4 and rung 5. A planted single-leg bridge
-    // at twelve reps did not prepare anyone for a full sliding curl at five: the
-    // slide is a new skill and its far end is a long, loaded lever. This rung
-    // teaches the slide over the short half of the range first.
     id: "hinge-04a-sliding-curl-half-range",
     name: "Sliding leg curl, halfway out",
     figureId: "hinge",
@@ -504,7 +323,6 @@ const HINGE_RUNGS: readonly Rung[] = [
       "Stop the set when your hips sink while the heels travel, when you cannot pull the heels back in without your hips dropping, or when a hamstring cramps.",
   },
   {
-    // Replaces `hinge-05-nordic-negative`. Floor and a towel, no anchor.
     id: "hinge-05-sliding-leg-curl",
     name: "Bilateral sliding leg curl",
     figureId: "hinge",
@@ -517,7 +335,6 @@ const HINGE_RUNGS: readonly Rung[] = [
       "Stop the set when your hips sink as the heels slide out, when your lower back arches to keep the height, or when your hamstrings cramp. A cramp is a stop, not something to push through.",
   },
   {
-    // Replaces `hinge-06-nordic-negative-long-eccentric`.
     id: "hinge-06-sliding-curl-eccentric",
     name: "Sliding leg curl, 5-second slide out only",
     figureId: "hinge",
@@ -531,8 +348,6 @@ const HINGE_RUNGS: readonly Rung[] = [
       "Stop the set the moment the slide collapses into a slither you cannot slow, or at any sharp pull behind your thigh. Soreness two days later is expected; sharp pain during a rep ends the set.",
   },
   {
-    // New top rung. The nordic negatives it replaces were the only rungs above
-    // index 3, so the ladder would otherwise be a rung shorter than the others.
     id: "hinge-07-single-leg-slide",
     name: "Single-leg sliding leg curl",
     figureId: "hinge",
@@ -546,8 +361,6 @@ const HINGE_RUNGS: readonly Rung[] = [
       "Stop the set when your hips drop or tilt toward the free leg, when the heel skids out faster than you meant to let it, or when your hamstring cramps.",
   },
 ];
-
-// ─── CORE — time-based, every rung declares its own span ────────────────────
 
 const CORE_RUNGS: readonly Rung[] = [
   {
@@ -567,8 +380,6 @@ const CORE_RUNGS: readonly Rung[] = [
     id: "core-02-plank",
     name: "Front plank",
     figureId: "plank",
-    // The one hold that runs to 60s: the plank is the position the transfer
-    // evidence is strongest for, and 60s is where it starts dropping off.
     range: SEC_20_60,
     cues: [
       "Forearms on the floor with your elbows directly under your shoulders, feet hip-width, one straight line from heels to head, hips level with your shoulders.",
@@ -623,8 +434,6 @@ const CORE_RUNGS: readonly Rung[] = [
     id: "core-06-tuck-l-sit",
     name: "Tuck L-sit progression",
     figureId: "plank",
-    // 10→30s, the lowest ceiling on any ladder: the L-sit is limited by the
-    // wrists rather than the abdominals, so a long hold buys pain, not transfer.
     range: SEC_10_30,
     safetyCritical: true,
     cues: [
@@ -636,8 +445,6 @@ const CORE_RUNGS: readonly Rung[] = [
       "Stop the clock the moment your feet touch down or your elbows bend. Stop the set entirely if your wrists sting rather than your abs and shoulders working.",
   },
 ];
-
-// ─── PULL — postural only, time-based. NOT a pull-strength ladder. ──────────
 
 const PULL_RUNGS: readonly Rung[] = [
   {
@@ -697,7 +504,6 @@ const PULL_RUNGS: readonly Rung[] = [
     name: "Prone lat slide",
     figureId: "prone",
     range: SEC_20_45,
-    // `pauseAt: 'bottom'` = the bottom of the pull, elbows driven past the ribs.
     modifier: { pauseSeconds: 2, pauseAt: "bottom" },
     cues: [
       "Face down, forehead on the towel, arms overhead and off the floor with elbows slightly bent, palms facing each other.",
@@ -722,74 +528,13 @@ const PULL_RUNGS: readonly Rung[] = [
   },
 ];
 
-// ─── Starting rungs — a SAFETY cap, not a calibration knob ──────────────────
-
-/**
- * Where every document starts each ladder (`Ladder.startRungIndex`).
- *
- * There is no calibration in v3 — everyone gets the same schedule and there is no
- * regress rule to walk anybody down — so these five numbers are pure safety caps.
- *
- * ── The rule these five numbers obey ────────────────────────────────────────
- *
- * **A starting rung must never be one where FAILING is injurious.** Not "hard",
- * not "ambitious" — the test is what happens in the moment the user cannot finish
- * the rep, because on day one that is a likely outcome. A rung whose failure mode
- * is "you sink to the floor" is a legal entry point. A rung whose failure mode is
- * "your lumbar spine takes the load you could not" is not, at any plausible
- * capability.
- *
- * The rungs that rules out are exactly the ones flagged `safetyCritical: true`,
- * and they are listed again in `NEVER_A_STARTING_RUNG` so a test can assert the
- * rule rather than the numbers. Each value below is the hardest rung *left* after
- * applying the test, which is what makes it a cap rather than a preference.
- * Raising one is a safety change.
- */
 const START_RUNGS: Readonly<Record<Pattern, number>> = {
-  /**
-   * `push-03-knees` (index 2 of 9). Failing a knee push-up lowers you onto the
-   * floor from a hand's depth with your knees already down — there is nowhere to
-   * fall to. A wall push-up and a short-lever knee push-up sit below it. The
-   * 2026-10-07 insertion sits above it, so this index still names the same rung.
-   */
   push: 2,
-  /**
-   * `squat-02-bodyweight` (index 1 of 9). A bodyweight squat that fails ends with
-   * you standing up short of parallel or sitting down; both are benign. Rung 0
-   * (fingertips on a wall) is the fallback, and rungs 2–4 add a 3s eccentric and a
-   * bottom hold, where failure means being stuck in the hole rather than short of
-   * it.
-   */
   squat: 1,
-  /**
-   * `hinge-02-glute-bridge-2s-top-hold` (index 1 of 8). Deliberately the last
-   * **bilateral, supine** rung: failure is "your hips settle back to the floor",
-   * from four inches up, with both feet planted. Index 2 onward is unilateral or a
-   * sliding curl, both of which fail by the hips dropping — which is why this
-   * ladder no longer has a `safetyCritical` rung at all now that the couch-anchored
-   * nordic negatives are gone. Kept conservative anyway: a hamstring under a long
-   * lever is still the sharpest thing on this ladder.
-   */
   hinge: 1,
-  /**
-   * `core-02-plank` (index 1 of 6). A plank fails by the hips sagging, and the
-   * user drops to their knees; the cue already tells them to. It is also the one
-   * core position essentially everyone has performed before. The rungs above it
-   * fail through the lumbar spine or the wrists.
-   */
   core: 1,
-  /**
-   * `pull-02-prone-t` (index 1 of 6). No rung on this ladder has an injurious
-   * failure mode — every one is face-down, unloaded, and fails by the arms drifting
-   * back to the floor — so here the cap is set by *plausibility*, not safety: rung
-   * 2 onward requires holding an unbroken position through changing shapes, which
-   * is a trained skill rather than an effort. A prone T for 10s is within reach of
-   * a deconditioned upper back; a Y-T-W flow is not.
-   */
   pull: 1,
 };
-
-// ─── The ladders ────────────────────────────────────────────────────────────
 
 export const LADDERS: Readonly<Record<Pattern, Ladder>> = {
   push: {
@@ -824,18 +569,10 @@ export const LADDERS: Readonly<Record<Pattern, Ladder>> = {
     unit: "seconds",
     kind: "strength",
     startRungIndex: START_RUNGS.core,
-    /* Never used: every `seconds` rung declares its own span, and a test enforces
-       that. Declared anyway because `Ladder.range` is required — a ladder with no
-       default would make the field optional for the rep ladders too. */
     range: SEC_20_45,
     sessionsPerRung: SESSIONS_PER_RUNG_DAILY,
     rungs: CORE_RUNGS,
   },
-  /**
-   * `postural`, never `strength`. There is no anchor, so this ladder does not train
-   * the quality its pattern name implies. The marker is a safety invariant with a
-   * test of its own — see `POSTURAL_NOTICE` for the wording the UI must surface.
-   */
   pull: {
     pattern: "pull",
     unit: "seconds",
@@ -847,19 +584,6 @@ export const LADDERS: Readonly<Record<Pattern, Ladder>> = {
   },
 };
 
-/**
- * Rung ids that must never be a starting rung, whatever `START_RUNGS` says.
- *
- * Exported so the test asserts the *rule* rather than the five numbers: a future
- * content edit that reorders a ladder cannot quietly move a hollow rock into an
- * entry position without failing here. A test also asserts this list and the set
- * of `safetyCritical` rungs agree exactly — they answer the same question ("does
- * failing this hurt you?") and two lists that can disagree are worse than one.
- *
- * The nordic negatives that used to head this list are gone: they were removed by
- * the floor-only fix, not for safety, and no sliding-curl rung replaces
- * their failure mode.
- */
 export const NEVER_A_STARTING_RUNG: readonly string[] = [
   "push-09-archer",
   "squat-07-assisted-single-leg",
@@ -869,27 +593,6 @@ export const NEVER_A_STARTING_RUNG: readonly string[] = [
   "core-06-tuck-l-sit",
 ];
 
-// ─── Cardio ─────────────────────────────────────────────────────────────────
-
-/**
- * The cardio slot's content. Not a `Ladder` and not on any ladder: it has no
- * rungs, no progression and **no number to hit**.
- *
- * Three constraints, each with a reason, and none of them is a preference:
- *
- *   - **60-second intervals, not 20.** Short-interval HIIT beats nothing but
- *     loses to longer intervals: 4×4min gave 6.5% VO2max against 3.3% for 8×20s.
- *     Do not "optimise" this into a Tabata.
- *   - **Lower-body movements only.** The push day is upper-body and the daily
- *     core/posture block runs every session, so burpees and mountain climbers
- *     would collide with both.
- *   - **Prescribed by breathlessness, never by a count.** A rep target is
- *     something the user can pace themselves down to, and a high-rep set on an
- *     easy movement ends when the muscle quits rather than when the
- *     cardiovascular system is taxed — that is a pressor response, not aerobic
- *     training. Tabata's own author published a note that copying 20/10 intervals
- *     while dropping the intensity requirement yields no VO2max improvement.
- */
 export const CARDIO: CardioProtocol = {
   label: "Cardio",
   rounds: 5,
@@ -909,17 +612,6 @@ export const CARDIO: CardioProtocol = {
     "mortality curve — are not. This app would rather say so than imply otherwise.",
 };
 
-// ─── Lookups ────────────────────────────────────────────────────────────────
-
-/**
- * The rung at `index` (0-based) of `pattern`.
- *
- * Throws on an out-of-range index rather than returning `undefined`. A bad index
- * means either a scheduling bug or a hand-edited state file, and both must surface
- * immediately: returning `undefined` would let a session render blank cues and get
- * logged against nothing. `rungIndexAt` clamps, so a valid document never gets
- * here with a bad index.
- */
 export function getRung(pattern: Pattern, index: number): Rung {
   const ladder = LADDERS[pattern];
   const rung = ladder.rungs[index];
@@ -933,17 +625,10 @@ export function getRung(pattern: Pattern, index: number): Rung {
   return rung;
 }
 
-/** Highest valid rung index for a pattern. */
 export function topRungIndex(pattern: Pattern): number {
   return LADDERS[pattern].rungs.length - 1;
 }
 
-/**
- * Look up a rung by the id stored in history. Returns `undefined` — unlike
- * `getRung` — because a persisted id from an older content version is an expected
- * input: the floor-only fix retired six ids that are still sitting in real
- * history. That is a display problem ("—"), not a reason to break the screen.
- */
 export function findRungById(rungId: string): Rung | undefined {
   for (const ladder of Object.values(LADDERS)) {
     const match = ladder.rungs.find((rung) => rung.id === rungId);

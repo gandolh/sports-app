@@ -1,12 +1,5 @@
 import { SCREENS, expect, ready, test } from "./fixtures.ts";
 
-/**
- * The whole session on the first screen. Each exercise row has to end above the
- * action band (the main region's own bottom edge, which is the footer's top on a
- * phone and the window's on a desktop) at 1280x800, 390x844 and 360x800, and the
- * numbers are reported with the test. On the player at 360 the whole stop rule has
- * to end above the actions. A name wraps to two lines at most.
- */
 const SIZES = [
   { width: 1280, height: 800 },
   { width: 390, height: 844 },

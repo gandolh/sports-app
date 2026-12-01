@@ -1,38 +1,13 @@
 import { houseStyle, restrictedSyntax } from "./vendor/house-style/eslint.config.js";
 
-/**
- * One flat config at the workspace root, covering all workspaces: the house config from the vendored
- * house-style copy, given this repo's folders, then the two boundary blocks that are specific to it.
- *
- * Deliberately not one config per workspace: the rules that earn ESLint its place in this project are
- * *boundary* rules, and a boundary is a statement about two packages at once. Splitting them per
- * workspace would also mean `shared/`'s constraints could be relaxed by editing a file inside
- * `shared/`, which is precisely what they exist to prevent.
- *
- * The load-bearing parts are the two boundary blocks:
- *
- *   1. **`shared/**`**: the wire contract. No `node:`, no DOM, no import from either runtime. It is a
- *      dependency of a browser bundle and of a Node service at the same time, so anything that
- *      assumes one breaks the other.
- *   2. **`client/src/domain/**`**: the pure core, the progression engine and the content it operates
- *      on. Its purity is what makes the engine trustworthy: it can be simulated across hundreds of
- *      synthetic sessions with no DOM, no storage and no clock.
- *
- * Purity enforced by comment decays. Purity enforced by a failing lint does not.
- */
 export default [
   ...houseStyle({
     root: import.meta.dirname,
     web: "client/src",
     server: "server/src",
-    // Scripts run by hand, which print and read the environment directly: the library importer and the
-    // docs build helpers.
     scripts: ["scripts", "docs/scripts"],
-    // CLIs inside the app: the service entry and the seed command talk to the person running them.
     console: ["server/src/seed.ts", "server/src/server.ts"],
-    // Docusaurus reads `default` from its sidebar file and from its component.
     defaultExports: ["docs/sidebars.ts", "docs/src/components/Diagram.tsx"],
-    // Test helpers that wrap `expect`, so `vitest/expect-expect` counts a test that calls one.
     assertFunctionNames: [
       "expect",
       "expectTypeOf",
@@ -42,9 +17,6 @@ export default [
       "assertBoneLengths",
       "assertFinite",
     ],
-    // These docs/ folders are generated: Docusaurus's cache and build, the corpus pages
-    // sync-corpus.mjs renders, TypeDoc's bundled viewer scripts, and archify's self-contained diagram
-    // artifacts. The hand-written files (docusaurus.config.ts, sidebars.ts, src/, scripts/) do lint.
     ignores: [
       "**/dev-dist/",
       "docs/.docusaurus/",
@@ -55,13 +27,6 @@ export default [
     ],
   }),
 
-  // ---------------------------------------------------------------------------
-  // The wire contract. See corpus/wiki/architecture.md for the dependency
-  // direction, and shared/types.ts for what is allowed in and what is not.
-  //
-  // This block is the answer to "how do you stop someone importing node:fs into
-  // shared/". A comment saying "don't" is exactly the thing that stops being true.
-  // ---------------------------------------------------------------------------
   {
     files: ["shared/**/*.ts"],
     rules: {
@@ -70,9 +35,6 @@ export default [
         {
           patterns: [
             {
-              // `node:*` catches the prefixed form, which is the only form this
-              // repo uses. The bare names are listed too, because `import 'fs'`
-              // still resolves under Node and would be just as fatal in a browser.
               group: ["node:*", "fs", "path", "url", "crypto", "sqlite", "http", "os"],
               message:
                 "shared/ may not import from node:. It is a dependency of a browser bundle " +
@@ -97,11 +59,6 @@ export default [
         },
       ],
 
-      // No DOM, and no Node ambient globals either. `shared/tsconfig.json` denies
-      // the DOM lib as well, so most of these are a type error first — but a lint
-      // message that states the reason is worth more than "cannot find name", and
-      // the tsconfig cannot speak for `process` at all (there are no `@types/node`
-      // in this repo, so it was never a name to begin with).
       "no-restricted-globals": [
         "error",
         ...[
@@ -111,8 +68,6 @@ export default [
           "sessionStorage",
           "navigator",
           "fetch",
-          // `globalThis` is the back door: it is legal in both runtimes and would
-          // let `globalThis.document` walk straight past every name above.
           "globalThis",
           "process",
           "Buffer",
@@ -127,9 +82,6 @@ export default [
         })),
       ],
 
-      // Data shapes and validation, never behaviour — and a clock or a random
-      // number is behaviour. A contract that answers differently on two reads is
-      // not a contract.
       "no-restricted-syntax": [
         "error",
         ...restrictedSyntax,
@@ -153,9 +105,6 @@ export default [
     },
   },
 
-  // ---------------------------------------------------------------------------
-  // The pure core. See corpus/wiki/architecture.md for the dependency direction.
-  // ---------------------------------------------------------------------------
   {
     files: ["client/src/domain/**/*.ts"],
     rules: {
@@ -171,8 +120,6 @@ export default [
                 "See corpus/wiki/architecture.md.",
             },
             {
-              // The core may import `shared/` — that is the whole point of it —
-              // but the service is on the far side of an HTTP boundary.
               group: ["@sports-app/server", "@sports-app/server/**"],
               message:
                 "client/src/domain/ may not import the service. The client reaches it over " +
@@ -182,7 +129,6 @@ export default [
         },
       ],
 
-      // No browser APIs in the pure core.
       "no-restricted-globals": [
         "error",
         ...["window", "document", "localStorage", "sessionStorage", "navigator", "fetch"].map((name) => ({
@@ -191,8 +137,6 @@ export default [
         })),
       ],
 
-      // No clock. Every timestamp is passed in by the caller — that is what
-      // makes the engine deterministic and its simulation reproducible.
       "no-restricted-syntax": [
         "error",
         ...restrictedSyntax,
@@ -218,8 +162,6 @@ export default [
     },
   },
 
-  // Config and script files run in Node and are not part of the app, so the boundary rules do not apply
-  // to them. The enum ban does: this block replaces `no-restricted-syntax`, it does not add to it.
   {
     files: ["**/*.config.{js,mjs,ts}", "scripts/**/*.{js,mjs,ts}"],
     rules: {

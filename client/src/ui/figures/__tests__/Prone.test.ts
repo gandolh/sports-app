@@ -1,10 +1,3 @@
-// Runs in the default `node` environment, same as `rig.test.ts`: this is pure
-// geometry, no DOM.
-//
-// This file only owns `Prone.tsx`. It duplicates a little of `rig.test.ts`'s
-// machinery on purpose — that file is shared across all five figures,
-// and touching it would have conflicted with the agents editing the other
-// figures at once. Everything here is scoped to `PRONE_RIG` alone.
 import { STROKE_WIDTH } from "../constants.ts";
 import { PRONE_MOVEMENT_ARROW, PRONE_RIG } from "../Prone.tsx";
 import { buildTimeline } from "../motion.ts";
@@ -15,8 +8,6 @@ function distance(a: Joint, b: Joint): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
-/** Shortest distance from a point to a line *segment* — the torso is a
- * segment, not an infinite line, mirroring `rig.test.ts`'s silhouette check. */
 function distanceToSegment(point: Joint, from: Joint, to: Joint): number {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
@@ -28,25 +19,13 @@ function distanceToSegment(point: Joint, from: Joint, to: Joint): number {
   return distance(point, { x: from.x + dx * along, y: from.y + dy * along });
 }
 
-/** Fine sweep across the whole 0..1 axis, not just the two authored phases —
- * the trap this figure exists to catch (correction 2: −140°/−127° vs.
- * 220°/233°) only shows up mid-sweep, at the midpoint of the arm's rotation,
- * not at either endpoint. 200 steps resolves the sweep to under a degree per
- * step for a ~150° rotation, which is enough to find the true extremum rather
- * than stepping over it. */
 const SWEEP_STEPS = 200;
 const sweepPositions = Array.from({ length: SWEEP_STEPS + 1 }, (_, i) => i / SWEEP_STEPS);
 
-// Half the stroke: a line's drawn edge sits this far past its endpoint
-// coordinate, round cap included, so this is the real margin a coordinate
-// needs from the 0..200 viewBox edge.
 const HALF_STROKE = STROKE_WIDTH / 2;
 
 describe("PRONE_RIG shape", () => {
   it("declares all four limbs as free-swinging FK, never IK", () => {
-    // Nothing is planted — the hand is in open air at both ends of the
-    // sweep — so an IK declaration here would be modelling a constraint that
-    // does not exist and would silently start clamping.
     for (const id of LIMB_IDS) {
       expect(PRONE_RIG.limbs[id].kind, id).toBe("fk");
     }
@@ -82,8 +61,6 @@ describe("PRONE_RIG shape", () => {
       const limb = PRONE_RIG.limbs[id];
       if (limb.kind !== "fk") throw new Error(`${id} is not FK`);
       const sweep = limb.angleDeg.end - limb.angleDeg.start;
-      // Forward (positive) and in the ~150° neighbourhood — not the ~-211°/
-      // ~-294° a −140°/−127° declaration would produce.
       expect(sweep, id).toBeGreaterThan(0);
       expect(sweep, id).toBeCloseTo(expectedSweep, 0);
     }
@@ -113,10 +90,6 @@ describe("bone length is invariant across the whole sweep", () => {
   });
 
   it("holds between emitted stops too, under a couple of representative timelines", () => {
-    // `blendPoses` (via `sampleTimeline`) is where a naive coordinate morph
-    // would have collapsed this figure's arm to ~26% of its length at the
-    // midpoint of the sweep — see `rig.ts`'s docstring. Nothing here should be
-    // able to reproduce that, since every stop and every blend is a rotation.
     for (const modifier of [
       undefined,
       { eccentricSeconds: 3 },
@@ -137,10 +110,6 @@ describe("bone length is invariant across the whole sweep", () => {
 
 describe("worstTipDrift", () => {
   it("is under the 1-unit budget — and should be ~0, since an all-FK figure has nothing to drift", () => {
-    // `rig.ts`: "FK limbs contribute nothing [to drift] — their angle is
-    // lerped in both paths, so the blend *is* the truth." `prone` has no IK
-    // limb at all, so this is really asserting the docstring's claim about
-    // this exact figure rather than exercising an approximation.
     for (const modifier of [{ eccentricSeconds: 3 }, { pauseSeconds: 2, pauseAt: "bottom" as const }]) {
       const timeline = buildTimeline("prone", modifier);
       const drift = worstTipDrift(PRONE_RIG, timeline);
@@ -169,16 +138,6 @@ describe("no hand comes within 12 units of the torso segment", () => {
   });
 
   it("fails this exact assertion if the trap is un-fixed — armL/armR at -140/-127", () => {
-    // This is the test that actually earns its keep: it proves the guard
-    // above is not vacuous by showing the specific regression it exists to
-    // catch really does trip it. -140/-127 point the same *direction* as
-    // 220/233 (they are congruent mod 360) but are interpolated the *long*
-    // way from the start angles of 71/66, dragging the hand down through the
-    // torso instead of up past the head.
-    //
-    // Narrowed to the `fk` branch before spreading rather than re-asserting
-    // `kind: 'fk'` inside the literal: `RigLimb` is a union and only its `fk`
-    // arm carries `angleDeg`, so the spread has to start from that arm.
     const { armL, armR } = PRONE_RIG.limbs;
     if (armL.kind !== "fk" || armR.kind !== "fk") {
       throw new Error("prone arms are authored as fk limbs; this test assumes it");
@@ -199,22 +158,12 @@ describe("no hand comes within 12 units of the torso segment", () => {
         worst = Math.min(worst, clearance);
       }
     }
-    // The brief measured ~4 units for this exact regression. Assert well
-    // clear of the 12-unit guard, in the direction that would fail it, so a
-    // future change to the guard's threshold cannot make this pass by luck.
     expect(worst).toBeLessThan(6);
   });
 });
 
 describe("nothing in the sweep leaves the 200×200 viewBox", () => {
   it("every drawn point stays clear of the edge by at least half a stroke width", () => {
-    // The known tight spot, stated up front rather than discovered by the
-    // test: `armR` (the longer arm, 52.8) points due left (180°) partway
-    // through its 66°→233° sweep, since 180 lies inside that range. At that
-    // instant the tip is `shoulder.x - 52.8` = 58 - 52.8 = 5.2, which is the
-    // ~5.2 wave 1 flagged. `armL` never reaches 180° as a full swing the same
-    // way`s — its own minimum is shallower — so `armR` is expected to be the
-    // binding case, not a surprise if it turns out to be.
     let worstMargin = Infinity;
     let worstAt = "";
     for (const position of sweepPositions) {
@@ -239,12 +188,7 @@ describe("nothing in the sweep leaves the 200×200 viewBox", () => {
       }
     }
     expect(worstAt).not.toBe("");
-    // Positive: nothing actually clips. Reported, not just asserted loosely,
-    // because the margin is real but thin — see the report back to the brief.
     expect(worstMargin, `worst margin at ${worstAt}`).toBeGreaterThan(0);
-    // And tight enough that this is a live constraint, not slack nobody could
-    // ever hit — if this ever climbs comfortably above ~5, the note above is
-    // stale and should be revisited.
     expect(worstMargin, `worst margin at ${worstAt}`).toBeLessThan(5);
   });
 });
@@ -274,12 +218,8 @@ describe("the two authored phases match the drawing this replaces", () => {
   it("start is arms-by-the-hips, end is arms-overhead — not the reverse", () => {
     const start = resolvePhasePose(PRONE_RIG, "start");
     const end = resolvePhasePose(PRONE_RIG, "end");
-    // "By the hips": the start-pose hand sits below the shoulder, roughly at
-    // or past hip height.
     expect(start.limbs.armL.tip.y).toBeGreaterThan(start.shoulder.y);
     expect(start.limbs.armR.tip.y).toBeGreaterThan(start.shoulder.y);
-    // "Overhead": the end-pose hand sits above the head, and toward the head
-    // end of the body (smaller x) rather than out past the hip.
     expect(end.limbs.armL.tip.y).toBeLessThan(end.head.y);
     expect(end.limbs.armR.tip.y).toBeLessThan(end.head.y);
     expect(end.limbs.armL.tip.x).toBeLessThan(end.shoulder.x);

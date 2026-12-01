@@ -20,38 +20,6 @@ import { ACCENTS, readAccent, readTheme, setAccent, setTheme } from "../componen
 import type { Accent, ThemeChoice } from "../components/theme.ts";
 import { PATTERN_LABEL, formatHoldTime, groupDigits } from "../components/format.ts";
 
-/**
- * `/account` — who you are, what you have reached, and how much you have done.
- *
- * ── There is no chart, and that is the design being honest ──────────────────
- *
- * The prescription is a pure function of session count, so plotting it against
- * session number draws a straight line containing no information. Nothing here is
- * a visualisation of progress: every number on this page is work **prescribed**,
- * summed from history, not work verified. Since 2026-09-04 a person may log what
- * they did (`ExerciseRecord.logged`, corpus/wiki/reversals.md), but logging is
- * optional and `totalWork` ignores it, so the totals still say in a sentence that
- * they are the schedule's sum, and that logged sets show in the player instead.
- * `/progress` plots the schedule's own shape, which is a different claim — see
- * that screen's header.
- *
- * Milestones are the one thing a fixed schedule can honestly celebrate, and they
- * key off session **number**, never a date. `/progress` lists the same
- * `milestonesReached` output next to the chart that explains why they land where
- * they do; the two lists are allowed to look different because they answer
- * different questions.
- *
- * ── It also carries the things nothing else can ─────────────────────────
- *
- * The sync settings, because deleting the old settings screen left
- * `client/src/persistence/sync.ts` with no way in at all — see
- * `../components/SyncSettings.tsx`. The sign-in settings — the Ward link, the local
- * password and logging out — because the service has accounts now and this is the
- * page a person is already on (`../components/SignInSettings.tsx`). And the way out of the read-only latch: a
- * user whose stored document cannot be read is told so on every screen, but this
- * is the only one that offers the export and then the replacement, in that order.
- */
-
 export const accountRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/account",
@@ -177,26 +145,6 @@ function AccountBody({ doc }: { readonly doc: StateDoc }) {
   );
 }
 
-/** A bordered card of hairline-separated rows — the one repeated shape on this page. */
-/**
- * The theme and the accent, which are the only two settings in the app.
- *
- * They live here rather than behind a gear icon because there is no gear icon
- * and adding one for two controls would be a navigation layer for a preference
- * most people set once. The account screen is already where everything that is
- * about *this browser* rather than about the training lives.
- *
- * ── Light, Dark and System are three stamped choices ────────────────────────
- *
- * A first visit shows light. System is chosen like the others and stamps
- * `data-theme="system"`, the one value that follows `prefers-color-scheme` and
- * keeps following it when the OS changes at sunset. Mint is still an unstamped
- * root rather than `data-accent="mint"`.
- *
- * State is seeded from storage by way of `readTheme`/`readAccent`, so it agrees
- * with the stamp the blocking script already applied instead of assuming a default and
- * flickering to it on mount.
- */
 function Appearance() {
   const [theme, setThemeState] = useState<ThemeChoice>(() => readTheme());
   const [accent, setAccentState] = useState<Accent>(() => readAccent());
@@ -235,25 +183,7 @@ function Appearance() {
       <div className="mt-[var(--sp-4)]">
         <Eyebrow>Accent</Eyebrow>
       </div>
-      {/*
-        Named options rather than colour swatches, and that is a correction
-        rather than a preference.
 
-        A swatch has to paint its own hue, which means re-pointing `--accent` on
-        the button — and every accent block in `tokens.css` is written
-        `:root[data-accent='…']`, with the dark variants needing the theme stamp
-        on that same element too. A per-button stamp therefore matches nothing
-        and every swatch renders the accent already in use: eight identical dots
-        claiming to be eight colours. Making the blocks element-scoped would mean
-        duplicating the theme logic into each one, which is a real cost for a
-        22px dot.
-
-        So the name is the label and the app itself is the preview: picking one
-        re-stamps the root immediately, and the border and text below, the tab
-        bar, the ring and every primary button change under the finger. That is a
-        larger and more honest sample than a swatch, and it cannot drift from
-        `tokens.css` the way a duplicated hex would.
-      */}
       <RadioGroup
         label="Accent colour"
         options={accents}
@@ -279,22 +209,6 @@ function Row({ label, value }: { readonly label: string; readonly value: string 
   );
 }
 
-/**
- * The way out of the read-only latch: export first, replace second.
- *
- * ── The order is the whole design ───────────────────────────────────────────
- *
- * The stored text is untouched and is usually repairable by hand — a truncated
- * write, a stray character from a hand-edit, a JSON file that lost its last brace.
- * So the download comes first and the destructive control second, and the second
- * takes **two taps**: nothing else in this app asks for a confirmation, and this
- * is the one action that can destroy months of training history. It is also the
- * only place `allowOverwriteCorrupt` is passed anywhere in the app.
- *
- * A confirm-in-place rather than a dialog, because there is no modal anywhere in
- * this app and a second tap on a button that has changed its own label says the
- * same thing with less machinery.
- */
 function Recovery({ username, rawText }: { readonly username: string; readonly rawText: string | null }) {
   const startFresh = useStartFresh(username);
   const [confirming, setConfirming] = useState(false);
@@ -343,15 +257,6 @@ function Recovery({ username, rawText }: { readonly username: string; readonly r
   );
 }
 
-/**
- * Hand the bytes back, unchanged.
- *
- * Capability-checked rather than assumed: `createObjectURL` is absent in some
- * embedded webviews and in the test renderer, and a recovery screen that throws
- * is worse than one whose download button does nothing. The revoke is deferred to
- * a task rather than done inline — revoking before the browser has started the
- * download cancels it in WebKit.
- */
 function downloadText(filename: string, text: string): void {
   if (typeof URL.createObjectURL !== "function") return;
   const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
@@ -362,17 +267,11 @@ function downloadText(filename: string, text: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
-/** One line per pattern, in that ladder's own unit — reps and seconds do not add. */
 function patternTotal(totals: { readonly reps: number; readonly holdSeconds: number }, pattern: Pattern): string {
   if (LADDERS[pattern].unit === "seconds") return formatHoldTime(totals.holdSeconds);
   return `${groupDigits(totals.reps)} reps`;
 }
 
-/**
- * Stated plainly and without hedging, because it is a real finish rather than a
- * failure: at the top of a ladder the target cycles bottom→top→bottom forever,
- * which is the honest ceiling of what floor-only training offers.
- */
 function ceilingSentence(pattern: Pattern): string {
   const top = topRungIndex(pattern);
   const rung = getRung(pattern, top);

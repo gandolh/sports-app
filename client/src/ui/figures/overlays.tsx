@@ -1,20 +1,7 @@
 import { STROKE_WIDTH } from "./constants.ts";
 
-/**
- * The four composable overlays. Each is driven purely by `Rung.modifier`
- * data (see `ExerciseFigure.tsx`, which decides *whether* to render one) —
- * never by which pose it sits on top of. That is what lets a new rung reuse
- * an existing drawing: it opts into an overlay by data, not by a new SVG.
- *
- * Positions are fixed, generic spots on the 200×200 canvas (a corner, an
- * edge) rather than anatomically precise anchors. That is deliberate — these
- * are iconographic badges, not literal joint annotations, and precision here
- * would need per-pose knowledge these components intentionally don't have.
- */
-
 type ElevationSite = "hands" | "feet" | "heels";
 
-/** A raised block under the working hands/feet — `modifier.elevation`. */
 export function ElevationMarker({ at }: { readonly at: ElevationSite }) {
   const onLeft = at === "hands";
   const width = at === "heels" ? 22 : 40;
@@ -36,8 +23,6 @@ export function ElevationMarker({ at }: { readonly at: ElevationSite }) {
   );
 }
 
-/** One loaded dot, one faded dot — marks asymmetric single-limb work,
- * `modifier.unilateral` (e.g. an archer push-up or a single-leg bridge). */
 export function HandPositionDots() {
   return (
     <g strokeWidth={STROKE_WIDTH} strokeLinecap="round">
@@ -49,9 +34,6 @@ export function HandPositionDots() {
 
 const ANGLE_ARC_Y: Record<"top" | "mid" | "bottom", number> = { top: 26, mid: 100, bottom: 174 };
 
-/** A small held arc — marks where in the rep the pause happens,
- * `modifier.pauseAt`. Safety-relevant per SPEC: "3s down + 2s pause" is only
- * clear once the card, and this marker, say *where*. */
 export function AngleArc({ at }: { readonly at: "top" | "mid" | "bottom" }) {
   const y = ANGLE_ARC_Y[at];
   return (
@@ -62,8 +44,6 @@ export function AngleArc({ at }: { readonly at: "top" | "mid" | "bottom" }) {
   );
 }
 
-/** A small clock-hand glyph, fixed in the top-left corner — marks a slow
- * eccentric, `modifier.eccentricSeconds`. */
 export function TempoDot() {
   return (
     <g stroke="var(--accent)" strokeWidth={STROKE_WIDTH} strokeLinecap="round">

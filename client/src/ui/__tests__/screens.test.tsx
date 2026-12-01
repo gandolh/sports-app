@@ -1,16 +1,4 @@
 // @vitest-environment jsdom
-//
-// The screens, driven through the real router and the real store.
-//
-// **Scope note.** The 2026-09-04 rebuild was split. Its first half owns `/` — Today, the finish page and
-// the two document states that are not a session — and rebuilt them against the
-// new shell; that block below is unchanged from that half's version. The second half owns the route
-// tree, `/plan`, `/progress`, and the port of `/login` and `/account` off the old
-// `app.css` vocabulary; those blocks are new or rewritten.
-//
-// What is NOT here any more: `timeInvariance.test.tsx` and `noDatesInUi.test.ts`,
-// which enforced a rule that no longer exists (corpus/wiki/reversals.md). Both
-// files were deleted rather than weakened.
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { StateDoc } from "@sports-app/shared/types.ts";
@@ -26,15 +14,6 @@ import { currentUrl, renderApp, resetBrowserState, seedUser } from "./harness.ts
 const USERNAME = "alice";
 const DAY_MS = 86_400_000;
 
-/**
- * `count` real recorded sessions, so the account and progress pages have
- * something to total.
- *
- * The timestamps are a fixed sequence rather than the wall clock so these tests
- * are reproducible. Neither `/account` nor `/progress` reads them; only `/plan`'s
- * calendar reads `completedAt`, and its own fixtures below anchor to the real
- * clock instead, because the calendar renders the real current month.
- */
 function trained(count: number): StateDoc {
   const anchor = Date.parse("2026-01-01T07:00:00.000Z");
   let doc = emptyDoc(USERNAME);
@@ -45,14 +24,6 @@ function trained(count: number): StateDoc {
   return doc;
 }
 
-/**
- * Six sessions on consecutive days, the last of them `daysAgo` days before now.
- *
- * Anchored to the real clock rather than to a fixed epoch, because the Today
- * screen reads the real clock: a streak is "consecutive days counting back from
- * today", and a fixture pinned to January 2026 would produce a streak of zero
- * forever and prove nothing.
- */
 function endingDaysAgo(daysAgo: number): StateDoc {
   const sessions = 6;
   const now = Date.now();
@@ -70,16 +41,12 @@ beforeEach(() => {
   vi.unstubAllGlobals();
 });
 
-// ─── / — Today ──────────────────────────────────────────────────────────────
-
 describe("/ — Today", () => {
   it("leads with the day, the session number and the rung it is on", async () => {
     seedUser(emptyDoc(USERNAME));
     await renderApp("/");
 
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Push day");
-    // `Session 1 · push rung 3 of 8` — the slot's own ladder, never the daily
-    // block, which would put the same two rungs under every single day.
     expect(screen.getByText(/^Session 1 · push rung \d+ of \d+$/)).toBeTruthy();
   });
 
@@ -98,7 +65,6 @@ describe("/ — Today", () => {
     seedUser(emptyDoc(USERNAME));
     await renderApp("/");
 
-    // Targets read as prose. `3 × 8` is rendered too, `aria-hidden`, for the eye.
     expect(screen.getByText("3 sets of 5 reps")).toBeTruthy();
     expect(screen.getByText("2 sets of a 20 second hold")).toBeTruthy();
     expect(document.body.textContent).toContain(POSTURAL_NOTICE);
@@ -132,29 +98,6 @@ describe("/ — Today", () => {
     expect(screen.queryByRole("navigation", { name: "Sections" })).toBeNull();
   });
 
-  /**
-   * The mechanical statement of "icons are drawn".
-   *
-   * The streak pill is the exact place an emoji creeps in, and it is one
-   * keystroke away at all times. `Extended_Pictographic` covers the emoji block
-   * including the text-presentation forms, so a bare `▶` or `⚠` fails this too —
-   * which is the point: the family in `icons.tsx` is the only source of
-   * iconography in this app.
-   */
-  /**
-   * The plan outranks the history block, and this is the mechanical statement
-   * of a decision the phone pass forced.
-   *
-   * Today shipped as ring, tiles, heatmap, then the plan, on the argument that
-   * the primary is a fixed-position button so a training user never has to read
-   * any of it. Driven on a 402x874 phone that gave 331px below the fold and a
-   * first paint showing one of three exercises. The button being reachable is
-   * not the session being knowable, and this app's first principle is that it
-   * arrives with the answer already made.
-   *
-   * Asserted by document order rather than by pixels, because a fold test would
-   * bind the assertion to one viewport and this rule holds at every width.
-   */
   it("puts today’s plan above the history block", async () => {
     seedUser(endingDaysAgo(0));
     await renderApp("/");
@@ -177,9 +120,6 @@ describe("/ — Today", () => {
   });
 
   it("prescribes exactly the same session after a fortnight away as after a night’s sleep", async () => {
-    // The half of the no-dates decision that SURVIVED its reversal: the rotation
-    // advances on training and never on the calendar, so the gap changes what the
-    // screen says about you and nothing about what it asks you to do.
     async function read(daysAgo: number) {
       resetBrowserState();
       seedUser(endingDaysAgo(daysAgo));
@@ -201,22 +141,12 @@ describe("/ — Today", () => {
     expect(lapsed.title).toBe(fresh.title);
     expect(lapsed.summary).toBe(fresh.summary);
     expect(lapsed.targets).toEqual(fresh.targets);
-    // And the fixtures really do differ, so the equalities above are not vacuous.
     expect(lapsed.streak).not.toBe(fresh.streak);
     expect(lapsed.streak).toBe("0 days in a row.");
   });
 });
 
-// ─── /login ─────────────────────────────────────────────────────────────────
-
 describe("/login", () => {
-  /*
-   * The page is this app's own sign-in: a username, a password, and a Ward
-   * button the server turns on. `signin.test.tsx` covers what it does; this block
-   * is about where a browser with nobody logged in lands, and that the page is not
-   * one of the four destinations.
-   */
-
   it("is where a browser with nobody logged in ends up", async () => {
     const { router } = await renderApp("/");
     expect(currentUrl(router)).toBe("/login");
@@ -232,13 +162,6 @@ describe("/login", () => {
     expect(screen.queryByText(/register|create an account|sign up/i)).toBeNull();
   });
 
-  /**
-   * Signing in needs the service now, because the service holds the accounts — and
-   * that is not the regression it looks like. The property that mattered was that the
-   * **app** opens offline for somebody already signed in, which it still does:
-   * `session.ts` reads the cached name synchronously and nothing on the
-   * session-critical path awaits anything.
-   */
   it("still lets an established session open the app with fetch throwing", async () => {
     vi.stubGlobal(
       "fetch",
@@ -255,8 +178,6 @@ describe("/login", () => {
   });
 });
 
-// ─── /plan ──────────────────────────────────────────────────────────────────
-
 describe("/plan", () => {
   it("carries the four-item tab bar with Plan marked as current", async () => {
     seedUser(trained(4));
@@ -271,8 +192,6 @@ describe("/plan", () => {
     await renderApp("/plan");
 
     expect(document.querySelector("table")).toBeTruthy();
-    // Exactly one cell's accessible name says "today" — the sr-only label on the
-    // calendar cell, not the visible digit, which carries no such word.
     expect(screen.getAllByText(/today/).length).toBe(1);
   });
 
@@ -280,13 +199,9 @@ describe("/plan", () => {
     seedUser(trained(4));
     await renderApp("/plan");
 
-    // The top-level `<ol>` is "Coming up"; each session's own exercises sit in a
-    // nested `<ul>`, so `ol > li` reaches exactly the seven session cards.
     const cards = document.querySelectorAll("ol > li");
     expect(cards).toHaveLength(7);
 
-    // Four sessions done, so the next is session 5, and position 4 of the
-    // rotation is Legs. Cardio always follows Legs and never precedes it.
     expect(Array.from(cards).map((card) => card.querySelector("h3")?.textContent)).toEqual([
       "Legs",
       "Cardio",
@@ -319,17 +234,11 @@ describe("/plan", () => {
     seedUser(emptyDoc(USERNAME));
     await renderApp("/plan");
 
-    // The argument is invariant; the day name inside it is not — it depends on
-    // which day of the current real month happens to be the most recent one with
-    // no session, which is why this asserts the load-bearing half rather than a
-    // specific weekday.
     expect(document.body.textContent).toContain("The rotation moves when you train, not when the calendar does");
     expect(document.body.textContent).toContain("is marked because you asked to see it");
     expect(document.body.textContent).toContain("the next session is still the next session");
   });
 });
-
-// ─── /progress ──────────────────────────────────────────────────────────────
 
 describe("/progress", () => {
   it("carries the four-item tab bar with Progress marked as current", async () => {
@@ -381,11 +290,6 @@ describe("/progress", () => {
     expect(document.querySelectorAll('[data-testid="milestone"]')).toHaveLength(0);
   });
 
-  /**
-   * The in-between rungs. The chart plots `sessionsDone.push` along the whole ladder, so a
-   * document stored as v4 must reach the chart through the v4 → v5 step. These
-   * seed the stored text directly, stamped 4, the way an un-updated phone left it.
-   */
   function seedV4(push: number): void {
     const fresh = emptyDoc(USERNAME);
     const text = serialise({ ...fresh, sessionsDone: { ...fresh.sessionsDone, push } }).replace(
@@ -397,7 +301,6 @@ describe("/progress", () => {
     localStorage.setItem(STORAGE_KEYS.live(USERNAME), text);
   }
 
-  /** The chart, its "today" dot, and where the dot sits as a share of the domain. */
   function todayMarker(): { readonly label: string; readonly left: string } {
     const chart = screen.getByRole("img", { name: /push rep target/i });
     const dot = chart.querySelector("span");
@@ -405,13 +308,9 @@ describe("/progress", () => {
     return { label: chart.getAttribute("aria-label") ?? "", left: dot?.style.left ?? "" };
   }
 
-  // Nine push rungs of 14 sessions each: the whole climb is the chart's domain.
   const DOMAIN = LADDERS.push.rungs.length * LADDERS.push.sessionsPerRung;
 
   it('puts "today" where a migrated v4 document now sits, on the same rung', async () => {
-    // 14 push sessions was `push-04-full` under v4, rung 4 of 8, on its first
-    // session. The migration makes it 28: the same rung, now rung 5 of 9, at the
-    // same target. Unmigrated, the dot would sit at 14 on the in-between rung.
     seedV4(14);
     await renderApp("/progress");
 
@@ -424,7 +323,6 @@ describe("/progress", () => {
   });
 
   it('leaves "today" alone for a v4 document below the insertion', async () => {
-    // 13 is the last session of `push-03-knees`, under v4 and v5 alike.
     seedV4(13);
     await renderApp("/progress");
 
@@ -435,20 +333,7 @@ describe("/progress", () => {
   });
 });
 
-// ─── /account ───────────────────────────────────────────────────────────────
-
 describe("/account", () => {
-  /**
-   * The appearance controls, which are the only two settings in the app.
-   *
-   * They are asserted through the DOM stamp rather than through
-   * `localStorage`, because the stamp is what the sixteen palettes in
-   * `tokens.css` actually key off. A preference that persists and is never
-   * applied is the exact shape this control shipped in before 2026-09-04:
-   * `theme.ts` was complete, tested-adjacent, and imported by nothing, so every
-   * accent but mint was unreachable while `contrast.test.ts` went on proving all
-   * sixteen were legible. Legible and reachable are different claims.
-   */
   it("stamps the chosen theme on the root, System included", async () => {
     seedUser(trained(2));
     await renderApp("/account");
@@ -459,7 +344,6 @@ describe("/account", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Light" }));
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
 
-    // System is a stamp of its own: it is the one value that follows the OS.
     fireEvent.click(screen.getByRole("radio", { name: "System" }));
     expect(document.documentElement.getAttribute("data-theme")).toBe("system");
     expect(localStorage.getItem("sports-app.theme")).toBe("system");
@@ -473,8 +357,6 @@ describe("/account", () => {
     expect(document.documentElement.getAttribute("data-accent")).toBe("violet");
     expect(localStorage.getItem("sports-app.accent")).toBe("violet");
 
-    // Mint is what an unstamped root already resolves to, so "I never chose"
-    // and "I chose the default" are deliberately the same state.
     fireEvent.click(screen.getByRole("radio", { name: "mint" }));
     expect(document.documentElement.hasAttribute("data-accent")).toBe(false);
     expect(localStorage.getItem("sports-app.accent")).toBeNull();
@@ -490,7 +372,6 @@ describe("/account", () => {
     );
     expect(stops).toHaveLength(1);
 
-    // The picker keeps its choice on the device, so an arrow press may choose, and one stays chosen.
     const light = screen.getByRole("radio", { name: "Light" });
     expect(light.getAttribute("aria-checked")).toBe("true");
     light.focus();
@@ -525,10 +406,7 @@ describe("/account", () => {
     expect(screen.getByText("sessions completed")).toBeTruthy();
     expect(screen.getByText("Total work ever")).toBeTruthy();
     expect(screen.getByText("Time held")).toBeTruthy();
-    // The note says the totals are the schedule's and that logged sets are elsewhere,
-    // not that the app cannot know what you did, which stopped being true with v4.
     expect(screen.getByText(/Sets you log are not counted here/)).toBeTruthy();
-    // The pull row is labelled as posture, never as a pull total.
     expect(screen.getByText("Posture (pull)")).toBeTruthy();
   });
 
@@ -579,22 +457,17 @@ describe("/account", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Log out" }));
 
     await waitFor(() => expect(currentUrl(router)).toBe("/login"));
-    // The service ended the session first, and only then was the name forgotten.
     expect(auth.calls).toContain("POST /logout");
     expect(localStorage.getItem(SESSION_KEY)).toBeNull();
     expect(localStorage.getItem(STORAGE_KEYS.live(USERNAME))).toBe(stored);
   });
 });
 
-// ─── The document states that are not a session ─────────────────────────────
-
 describe("/library", () => {
   it("loads the reference lazily and filters it", async () => {
     seedUser(trained(2));
     await renderApp("/library");
 
-    // Lazily imported: the ~190KB chunk is not in the critical path of the one
-    // screen that has to paint fast, so the list arrives after a tick.
     const search = await screen.findByRole("searchbox", { name: /search the exercise reference/i });
     expect(await screen.findByText(/186 bodyweight exercises/)).toBeTruthy();
 
@@ -609,12 +482,6 @@ describe("/library", () => {
     await renderApp("/library");
     await screen.findByRole("searchbox", { name: /search the exercise reference/i });
 
-    // free-exercise-db keeps its two muscle lists disjoint far more reliably
-    // than the previous source, so this now guards a bug that shipped once
-    // rather than one visible in the current data. Kept deliberately: the
-    // dedupe costs nothing and a future re-import is exactly when it returns.
-    // The list capitalises with CSS, so the text content is the record's own
-    // casing — a screenshot cannot tell the two apart.
     const row = screen.getByText("Clock Push-Up").closest("details");
     expect(row).not.toBeNull();
     const listed = (row!.querySelector('[data-testid="muscles"]')?.textContent ?? "")
@@ -632,11 +499,6 @@ describe("/library", () => {
     expect(screen.getByTestId("honest-note").textContent).toMatch(/A reference, not a plan/);
   });
 
-  /**
-   * The reference is reachable from Account and NOT from the tab bar. That is
-   * the design: this app's thesis is that there is nothing to browse on the way
-   * to a set, and a fifth tab would make browsing a primary destination.
-   */
   it("is not a tab bar destination", async () => {
     seedUser(trained(2));
     await renderApp("/account");
@@ -656,10 +518,7 @@ describe("an unreadable document", () => {
 
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("The saved training history could not be read.");
     expect(screen.getByRole("alert").textContent).toContain("read-only");
-    // No training path: a fresh document here would look exactly like months of
-    // work having never happened.
     expect(screen.queryByRole("button", { name: "Start workout" })).toBeNull();
-    // And nothing was written over it.
     expect(localStorage.getItem(STORAGE_KEYS.live(USERNAME))).toBe("{ this is not a document");
   });
 });

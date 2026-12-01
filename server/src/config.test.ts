@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_DB_FILE, readConfig } from "./config.ts";
 
-// ─── Configuration ──────────────────────────────────────────────────────────
-
 describe("readConfig", () => {
   it("binds to 127.0.0.1 by default so it cannot be exposed by accident", () => {
     expect(readConfig({}).host).toBe("127.0.0.1");

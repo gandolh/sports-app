@@ -17,52 +17,8 @@ import { Eyebrow, Shell, ShellBody, ShellRail, ShellTitle } from "../components/
 import { currentStreak, sessionsByDay } from "../components/history.ts";
 import { formatLongDate, groupDigits } from "../components/format.ts";
 
-/**
- * `/progress` — the one chart this app draws, and the disclosure that says what
- * it is not.
- *
- * ── Why push, and why only push ─────────────────────────────────────────────
- *
- * `/account` already has the reason there is no chart there: the prescription is
- * a pure function of session count, so plotting it against session number is a
- * straight line with no information in it. That is still true here — this is not
- * a second attempt at the same chart. What this screen plots instead is the
- * *shape* of the schedule itself: the push ladder's rep target sweeps its floor
- * to its ceiling every rung and resets, because every push rung shares the same
- * 5-to-12 span (`ladders.ts#PUSH_RUNGS`) and only the movement gets harder. That
- * sawtooth is real content — it is the one place in the app where "the number
- * goes DOWN when you get better at something" is true — and push is the pattern
- * it is most visible on, since squat and hinge share the same shape but push is
- * the one every session of the rotation eventually reaches.
- *
- * ── Knowable on day one ──────────────────────────────────────────────────────
- *
- * Every point on this line is `targetAt('push', s)` for a session count `s` that
- * has not necessarily happened yet — the chart is the schedule, not a log. The
- * `<HonestNote>` beneath it says exactly that, because a step chart with a
- * "today" marker on it looks, at a glance, like a chart of achievement. It is a
- * chart of a fixed formula that would have produced the same line the day this
- * document was created, and the note is what keeps that honest.
- *
- * ── Milestones, again ────────────────────────────────────────────────────────
- *
- * `/account` already lists `milestonesReached`, keyed by session number, next to
- * the totals. This screen lists the same pure function's output again, next to
- * the chart that explains WHY they land where they do — a milestone is a rung
- * boundary, and the chart is what a rung boundary looks like. The two lists are
- * not required to agree on layout because they are answering different
- * questions: "what have I got" versus "what does the shape of getting it look
- * like".
- */
-
-// ─── The push-target step chart ─────────────────────────────────────────────
-
 const PUSH_RUNG_COUNT = LADDERS.push.rungs.length;
 
-/** The push ladder's actual span. Read off every rung rather than hard-coded,
- *  because a future rung could in principle declare its own `range` the way a
- *  `seconds` rung already does — nothing here should have to change if one ever
- *  does. */
 function pushSpan(): { readonly min: number; readonly max: number } {
   let min = Infinity;
   let max = -Infinity;
@@ -85,13 +41,6 @@ interface PushChart {
   readonly currentRung: number;
 }
 
-/**
- * Builds the whole chart from nothing but the domain's own formulas — no history
- * is read here at all, only `doc.sessionsDone.push` for the "today" marker. The
- * domain always shows the complete nine-rung climb (126 push-sessions) and at
- * least one rung beyond wherever today sits, so a document that has already
- * cleared the ladder still shows the cycling tail rather than stopping short.
- */
 function buildPushChart(sessionsDone: number): PushChart {
   const perRung = SESSIONS_PER_RUNG_ROTATING;
   const fullClimb = PUSH_RUNG_COUNT * perRung;
@@ -148,8 +97,6 @@ function PushChart({ chart }: { readonly chart: PushChart }) {
         }
         className="relative aspect-[8/3] rounded-[12px] bg-s2"
       >
-        {/* The plot sits in an inset of the well, so the two guide lines at the
-            ends of the range have room to breathe above and below the line. */}
         <div className="absolute inset-x-[1.25%] top-[8.3%] bottom-[10%]">
           <svg
             viewBox={`0 0 ${domainEnd} ${height}`}
@@ -180,9 +127,6 @@ function PushChart({ chart }: { readonly chart: PushChart }) {
               vectorEffect="non-scaling-stroke"
             />
           </svg>
-          {/* An HTML dot rather than an SVG circle: a circle's radius scales with
-              the viewBox, and a dot that is a fixed size on screen needs to sit
-              outside that coordinate system entirely. */}
           <span
             aria-hidden="true"
             className="absolute size-[14px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-s1 bg-accent box-content"

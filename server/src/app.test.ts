@@ -1,40 +1,3 @@
-/**
- * Service tests, against a real SQLite file over a real HTTP socket.
- *
- * There is no mock database and no mock transport, because the properties worth
- * testing are all properties of the real thing:
- *
- *   1. **A `PUT` followed by a `GET` returns the same bytes.** Not the same
- *      parsed object — the same bytes. `serialise` in the codec is byte-stable
- *      and its output is laid out for a human to read; a service that
- *      round-trips through `JSON.stringify` would pass a deep-equality
- *      assertion while quietly destroying that layout and desynchronising the
- *      exported file from the stored one. `toBe` on a string is the only
- *      assertion that catches it.
- *   2. **A rejected write changes nothing.** The newest snapshot after a 400 is
- *      compared byte-for-byte against the newest snapshot from before it.
- *   3. **One user cannot read, overwrite, or evict another.** Isolation is a
- *      claim about what a `WHERE username = ?` actually did.
- *   4. **The password never lands anywhere.** See the "the password is never
- *      stored" block: it searches the database files on disk and the captured log
- *      for a sentinel string.
- *
- * ── Why nothing here imports from the client ─────────────────────────────────
- *
- * The documents below are hand-written v3 bodies rather than output from
- * `client/src/persistence/codec.ts`, and that is deliberate. This service is
- * version-agnostic on purpose: it echoes whatever `schemaVersion` it is given
- * into a column and never interprets it. A test that built its fixtures from
- * `CURRENT_SCHEMA_VERSION` would fail on the client's next schema bump while
- * proving nothing about the server, and it would couple the service to the
- * bundle's TypeScript. Hand-written bodies also let a test send a
- * document the codec would refuse to produce, which is exactly the input a
- * shallow validator has to survive.
- *
- * The fixtures do imitate the codec's layout — blank lines between sections,
- * one-line nested objects, a trailing newline — because that layout is what the
- * byte-verbatim assertions are protecting.
- */
 import { afterEach, describe, expect, it } from "vitest";
 import { mkdtempSync, readFileSync, rmSync, existsSync } from "node:fs";
 import { spawn } from "node:child_process";
@@ -51,19 +14,14 @@ import { TIMEOUTS, createStateServer } from "./server.ts";
 import type { StateServerConfig } from "./server.ts";
 import { createTestAuth } from "./testing/auth-fixture.ts";
 
-/** The default signed-in identity for tests that only need one person. */
 const SUBJECT = "alice";
 
-/** The auth fixture and cookie of the service the current test started. */
 let current: { testAuth: ReturnType<typeof createTestAuth>; cookie: string };
 
-/** A stored snapshot the test knows is there: a missing one fails the test at the line that reads it. */
 function present<T>(value: T | null | undefined): T {
   if (value === null || value === undefined) throw new Error("expected a stored snapshot");
   return value;
 }
-
-// ─── Harness ────────────────────────────────────────────────────────────────
 
 let cleanups: (() => void | Promise<void>)[] = [];
 
@@ -75,13 +33,10 @@ afterEach(async () => {
 
 async function startService(options: { store?: SnapshotStore; retention?: number; maxBodyBytes?: number } = {}) {
   const root = mkdtempSync(join(tmpdir(), "sports-app-state-"));
-  // Deliberately nested inside a `db/` directory the store has to create
-  // itself — the acceptance criterion is that the database lands under `db/`.
   const file = join(root, "db", "app.db");
   const store =
     options.store ?? openSnapshotStore({ file, ...(options.retention ? { retention: options.retention } : {}) });
 
-  /** Every log line the service emitted, for the "nothing leaked" assertions. */
   const logs: string[] = [];
   const testAuth = createTestAuth(store);
   const server = createStateServer({
@@ -107,27 +62,10 @@ async function startService(options: { store?: SnapshotStore; retention?: number
   return { root, file, dbDir: dirname(file), store, base, logs, testAuth };
 }
 
-/** Headers for a signed-in request, as the default user. */
 function authorised(extra = {}) {
   return { cookie: current.cookie, ...extra };
 }
 
-/**
- * Start the service the way a deployment does — `node server/src/server.ts`, a
- * real child process — and capture its stdout and stderr as raw pipes.
- *
- * This is the harness for the one thing the Fastify move could plausibly have broken
- * silently: **Fastify logs every request by default.** Its logger is pino, and
- * pino writes to file descriptor 1 *directly* rather than through
- * `process.stdout.write` — so an in-process spy on `process.stdout` would report a
- * clean run while a real deployment wrote request lines to a log file. Only a
- * child process's pipes can see it.
- *
- * Port `0` so the test never collides with a real deployment; the actual port is
- * read back out of the startup line the service prints. No Ward variables are set,
- * so the service runs with local accounts only: the test that uses this only
- * sends requests that are refused at the guard, so no Ward is needed.
- */
 async function startServiceProcess() {
   const root = mkdtempSync(join(tmpdir(), "sports-app-proc-"));
   const file = join(root, "db", "app.db");
@@ -143,7 +81,6 @@ async function startServiceProcess() {
     stdio: ["ignore", "pipe", "pipe"],
   });
 
-  /** Every byte the process wrote to either stream, in order. */
   let output = "";
   const collect = (chunk: unknown) => {
     output += String(chunk);
@@ -156,9 +93,6 @@ async function startServiceProcess() {
   const stop = async () => {
     if (stopped) return;
     stopped = true;
-    // SIGTERM rather than SIGKILL: the handler closes the store, which
-    // checkpoints the WAL into the main database file — the state a backup or a
-    // `sqlite3` session would see.
     child.kill("SIGTERM");
     await exited;
   };
@@ -191,14 +125,6 @@ async function startServiceProcess() {
   };
 }
 
-/**
- * The state URL. It takes no target any more — the stream is the session's.
- *
- * `username` is still a parameter of `put`/`get` below, but it now selects
- * **whose session to present** rather than which stream to ask for. That is the
- * cutover in one line: the same tests, asking the same questions, with the name
- * moved from the URL to the cookie.
- */
 function stateUrl(base: string) {
   return `${base}${STATE_PATH}`;
 }
@@ -221,14 +147,6 @@ async function get(base: string, username?: string) {
   });
 }
 
-/**
- * A v3 state document, laid out the way the codec lays one out.
- *
- * `sessions` drives `history.length`, which is what the service reads — the
- * entries themselves are deliberately not realistic session objects, because the
- * server never looks inside them and a test that pretended otherwise would be
- * asserting the codec's business.
- */
 function docText(username: string, sessions: number, overrides: { schemaVersion?: number; username?: string } = {}) {
   const done = { push: 0, squat: 0, hinge: 0, core: 0, pull: 0 };
   const history = Array.from(
@@ -260,8 +178,6 @@ function docText(username: string, sessions: number, overrides: { schemaVersion?
   return lines.join("\n");
 }
 
-// ─── Where the database lives ───────────────────────────────────────────────
-
 describe("database location", () => {
   it("defaults to db/app.db under the project root", () => {
     expect(basename(DEFAULT_DB_FILE)).toBe("app.db");
@@ -282,22 +198,7 @@ describe("database location", () => {
   });
 });
 
-// ─── The deployment secret ──────────────────────────────────────────────────
-
 describe("the session identifies a PERSON, which the shared secret never did", () => {
-  /*
-   * This block replaces "the shared secret protects the deployment, not the
-   * accounts", and the change in its title is the change in the app.
-   *
-   * The old secret authenticated the *installation*: one string for every
-   * caller, with `?user=` naming whose document was wanted. Anyone holding it
-   * could read or write anyone's training history by editing a query
-   * parameter, and the service said so in its own header rather than
-   * pretending otherwise. A session authenticates a person, and the username
-   * of the account it belongs to is the stream key — so there is no target left
-   * to choose.
-   */
-
   it("rejects a request with no session at all", async () => {
     const { base } = await startService();
     const res = await fetch(`${base}${STATE_PATH}`);
@@ -326,7 +227,6 @@ describe("the session identifies a PERSON, which the shared secret never did", (
 
   it("answers 401 before it validates anything, on every guarded route", async () => {
     const { base } = await startService();
-    // A body that would fail validation loudly if it were ever reached.
     const res = await fetch(`${base}${STATE_PATH}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -335,30 +235,17 @@ describe("the session identifies a PERSON, which the shared secret never did", (
     expect(res.status).toBe(401);
   });
 
-  /**
-   * The assertion this whole cutover exists for.
-   *
-   * Two people, two sessions, one service. Neither can name the other's stream
-   * because neither names a stream at all — the subject comes from the cookie.
-   */
   it("gives each session its own stream, with no way to name another", async () => {
     const { base, store } = await startService();
 
     expect((await put(base, "alice", docText("alice", 1))).status).toBe(200);
     expect((await put(base, "bob", docText("bob", 4))).status).toBe(200);
 
-    // Alice's GET returns Alice's document, and there is no parameter she could
-    // add to ask for Bob's.
     const mine = await get(base, "alice");
     expect(JSON.parse(await mine.text()).username).toBe("alice");
     expect(store.latest("bob")).not.toBeNull();
   });
 
-  /**
-   * A `?user=` that would once have chosen the target is now inert. Worth
-   * asserting rather than assuming: this is the exact parameter that used to be
-   * the whole authorisation model.
-   */
   it("ignores a ?user= that names somebody else", async () => {
     const { base } = await startService();
     await put(base, "bob", docText("bob", 3));
@@ -366,8 +253,6 @@ describe("the session identifies a PERSON, which the shared secret never did", (
     const res = await fetch(`${base}${STATE_PATH}?user=bob`, {
       headers: { cookie: await current.testAuth.cookieFor("alice") },
     });
-    // Alice has stored nothing, so she gets her own 404 — not Bob's document.
-    // The parameter that used to be the entire authorisation model is inert.
     expect(res.status).toBe(404);
   });
 
@@ -387,8 +272,6 @@ describe("GET /api/health", () => {
   });
 
   it("reads no database, and cannot be turned into an existence oracle", async () => {
-    // A store that throws on every method. If liveness touched a row — even to
-    // count them — this would 500 instead of 200.
     const exploding = {
       file: ":none:",
       retention: RETENTION,
@@ -415,9 +298,6 @@ describe("GET /api/health", () => {
     const response = await fetch(`${base}/api/health`);
     expect(response.status).toBe(200);
 
-    // The body is exactly one fixed field: no version, no uptime, no row count,
-    // no user list, no database path. Nothing that says who uses this deployment
-    // or how much they train.
     const body = (await response.json()) as Record<string, unknown>;
     expect(Object.keys(body)).toEqual(["status"]);
     expect(body.status).toBe("ok");
@@ -425,8 +305,6 @@ describe("GET /api/health", () => {
 
   it("rejects a write to it with 405 for a signed-in caller, and 401 for anyone else", async () => {
     const { base } = await startService();
-    // Only `GET` is on the guard's allowlist, so any other method is guarded like
-    // every other route: an anonymous caller learns nothing about it.
     expect((await fetch(`${base}/api/health`, { method: "POST" })).status).toBe(401);
 
     const response = await fetch(`${base}/api/health`, { method: "POST", headers: authorised() });
@@ -435,21 +313,7 @@ describe("GET /api/health", () => {
   });
 });
 
-// ─── POST /api/login ────────────────────────────────────────────────────────
-
 describe("there is no login route any more", () => {
-  /*
-   * `POST /api/login` never authenticated anybody: it validated a username and
-   * echoed it back so a login screen had something to fail against. Signing in
-   * is `/api/auth/login` now (`plugins/auth/auth.test.ts`), so the old route is gone rather
-   * than reimplemented — and with it
-   * the whole "the password is never stored, logged, echoed, or compared"
-   * block, which asserted a property of a body this service no longer receives.
-   *
-   * That property has not been weakened, it has moved: no password reaches this
-   * process at all, which is a stronger guarantee than never writing one down.
-   */
-
   it("answers 404 for the old login path, without consulting the session", async () => {
     const { base } = await startService();
     const res = await fetch(`${base}/api/login`, {
@@ -457,8 +321,6 @@ describe("there is no login route any more", () => {
       headers: { ...authorised(), "Content-Type": "application/json" },
       body: JSON.stringify({ username: "alice", password: "hunter2" }),
     });
-    // Not 401 and not 405: the path does not exist, and a signed-in caller
-    // learns exactly that.
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ error: "not found" });
   });
@@ -477,17 +339,8 @@ describe("there is no login route any more", () => {
   });
 });
 
-// ─── The real process prints only what it composes ──────────────────────────
-
 describe("the real process prints nothing about a request but its own fixed line", () => {
   it("never puts a request line, a query, a header or a body on stdout or stderr", async () => {
-    // The migration risk this exists for: **Fastify logs every request by
-    // default**, and its logger, pino, writes to file descriptor 1 directly, so
-    // only a real child process's pipes can see it. `logger: false` is what
-    // switches it off; this is what notices if it is ever switched back on.
-    //
-    // Requests refused at the guard exercise the same framework path without
-    // needing a session.
     const SENTINEL = "sentinel-7f3e-should-never-be-printed";
     const service = await startServiceProcess();
 
@@ -503,36 +356,16 @@ describe("the real process prints nothing about a request but its own fixed line
     await service.stop();
     const printed = service.output();
 
-    // Nothing the client sent is in anything the process printed.
     expect(printed).not.toContain(SENTINEL);
-    // No framework request log. Fastify's would name every route, health included.
     expect(printed).not.toMatch(/incoming request|request completed|"reqId"|"req":/);
     expect(printed).not.toMatch(/api\/health/);
 
-    // Positive controls: the process is wired to these pipes, did serve the
-    // refused request, and does log it — through its one log, as a fixed string
-    // with the query stripped.
     expect(printed).toMatch(/listening on http/);
     expect(printed).toMatch(/sessions: cookie sports_app_session on Path=\/api; Sign in with Ward is off/);
   });
 });
 
 describe("routing and method handling", () => {
-  /*
-   * This block was "username validation", and most of it is gone rather than
-   * ported.
-   *
-   * It exercised `?user=`: the alphabet, the length cap, percent-encoding, the
-   * "no target given" error. None of that is reachable now — the stream key is
-   * the session's subject, so there is no caller-supplied name left to
-   * validate. The rule itself still lives in `shared/username.ts` and still
-   * guards the name inside a document, which `checkDocument` covers.
-   *
-   * What survives here is the part that was never about usernames: which paths
-   * exist, and what an unauthorised caller may learn from a 404 versus a 405.
-   * (Nothing, now: the guard answers 401 for every path, real or not.)
-   */
-
   it("still refuses any path that is not one of the two routes", async () => {
     const { base } = await startService();
     for (const path of ["/", "/api", "/api/nope", "/api/state/extra", "/api/login"]) {
@@ -545,13 +378,10 @@ describe("routing and method handling", () => {
   it("matches paths exactly, and gains no routes it was not given", async () => {
     const { base } = await startService();
 
-    // A framework will happily synthesise `HEAD` for every `GET` route. This one
-    // has exactly two methods on `/api/state`, and `HEAD` is not one of them.
     const head = await fetch(stateUrl(base), { method: "HEAD", headers: authorised() });
     expect(head.status).toBe(405);
     expect(head.headers.get("allow")).toBe("GET, PUT");
 
-    // Nor is a trailing slash the same path.
     expect((await fetch(`${base}${STATE_PATH}/`, { headers: authorised() })).status).toBe(404);
   });
 
@@ -562,21 +392,15 @@ describe("routing and method handling", () => {
     expect(response.headers.get("allow")).toBe("GET, PUT");
   });
 
-  /**
-   * An unauthorised caller must not be able to use a 405 to learn that a route
-   * exists — the not-found handler checks the session for exactly this reason.
-   */
   it("does not let an unauthorised caller tell 405 from 404", async () => {
     const { base } = await startService();
     const real = await fetch(stateUrl(base), { method: "DELETE" });
     const fake = await fetch(`${base}/api/definitely-not-a-route`, { method: "DELETE" });
-    // The guard answers both, so the two are told apart only by holding a session.
     expect(real.status).toBe(401);
     expect(fake.status).toBe(401);
     expect(real.headers.get("allow")).toBeNull();
     expect(fake.headers.get("allow")).toBeNull();
 
-    // And a signed-in caller still can tell them apart.
     const signedIn = authorised();
     expect((await fetch(stateUrl(base), { method: "DELETE", headers: signedIn })).status).toBe(405);
     expect((await fetch(`${base}/api/definitely-not-a-route`, { method: "DELETE", headers: signedIn })).status).toBe(
@@ -584,8 +408,6 @@ describe("routing and method handling", () => {
     );
   });
 });
-
-// ─── Per-user isolation ─────────────────────────────────────────────────────
 
 describe("one stream per user", () => {
   it("gives each user their own document back", async () => {
@@ -607,8 +429,6 @@ describe("one stream per user", () => {
     const response = await get(base, "carol");
     expect(response.status).toBe(404);
     expect(((await response.json()) as Record<string, unknown>).error).toMatch(/no state/i);
-    // The 404 is the same one an empty database gives: it says nothing about
-    // whether anybody else is stored here.
     const empty = await startService();
     expect((await get(empty.base, "carol")).status).toBe(404);
   });
@@ -632,7 +452,6 @@ describe("one stream per user", () => {
     const bob = docText("bob", 9);
     await put(base, "bob", bob);
 
-    // A client bug: the right target, somebody else's document.
     const response = await put(base, "alice", bob);
     expect(response.status).toBe(400);
     const { error } = (await response.json()) as { error: string };
@@ -655,8 +474,6 @@ describe("one stream per user", () => {
   });
 });
 
-// ─── The round trip ─────────────────────────────────────────────────────────
-
 describe("PUT then GET round-trips byte-identically", () => {
   it("returns exactly the bytes that were sent", async () => {
     const { base } = await startService();
@@ -672,16 +489,12 @@ describe("PUT then GET round-trips byte-identically", () => {
     expect(read.status).toBe(200);
     const returned = await read.text();
 
-    // `toBe`, not `toEqual` on parsed objects: the layout is the point.
     expect(returned).toBe(sent);
     expect(returned.endsWith("\n")).toBe(true);
   });
 
   it("preserves formatting a re-serialiser would silently normalise", async () => {
     const { base } = await startService();
-    // Key order that JSON.stringify would keep but a schema-shaped rewrite would
-    // reorder, a trailing newline, odd-but-legal whitespace, unicode, and a
-    // number whose JSON text is not its shortest form.
     const sent =
       '{\n  "username": "alice",\n\t"schemaVersion": 3,\n  "history": [],\n' +
       '  "_note": "hé — ✅ \\u00e9\\ud83d\\ude00",\n  "target": 5.50\n}\n';
@@ -690,19 +503,12 @@ describe("PUT then GET round-trips byte-identically", () => {
     const returned = await (await get(base, "alice")).text();
 
     expect(returned).toBe(sent);
-    // Proof that the assertion above is not vacuous: a re-serialised body would
-    // differ from these bytes.
     expect(JSON.stringify(JSON.parse(sent))).not.toBe(sent);
   });
 
   it("returns unusual-but-valid JSON formatting byte for byte, newline included", async () => {
     const { base, store } = await startService();
 
-    // Every kind of formatting a JSON library is entitled to normalise, and one
-    // thing no other fixture in this file has: **no trailing newline.** The
-    // service appends one to its own JSON responses, so a document without one is
-    // what proves that the response path leaves a *stored* document alone rather
-    // than tidying it on the way out.
     const sent =
       '{"schemaVersion":3,\r\n' +
       '        "history"   :   [ ]   ,\n' +
@@ -719,14 +525,10 @@ describe("PUT then GET round-trips byte-identically", () => {
 
     expect(returned).toBe(sent);
     expect(returned.endsWith("\n")).toBe(false);
-    // Byte length, not character count: an accidental re-encode of the astral
-    // escape would change this and not the string comparison above.
     expect(read.headers.get("content-length")).toBe(String(Buffer.byteLength(sent, "utf8")));
     expect(read.headers.get("x-snapshot-id")).toBe(String(store.latest("alice")?.id));
     expect(store.latest("alice")?.docJson).toBe(sent);
 
-    // Proof the assertions above are not vacuous: every one of those choices is
-    // something `JSON.parse` → `JSON.stringify` would rewrite.
     const reserialised = JSON.stringify(JSON.parse(sent));
     expect(reserialised).not.toBe(sent);
     expect(reserialised).not.toContain("1E2");
@@ -734,11 +536,6 @@ describe("PUT then GET round-trips byte-identically", () => {
 
   it("stores the bytes verbatim and echoes whatever schemaVersion it was given", async () => {
     const { base, store } = await startService();
-    // 97 is not a version anything knows, and that is the point: the service does
-    // not know versions — it copies the number into a column. This used to say 4
-    // back when 4 was imaginary; the client shipped v4 and this test did not
-    // change, which is the property being asserted. A number pinned to the client's
-    // current constant would be asserting the codec's business instead.
     const sent = docText("alice", 4, { schemaVersion: 97 });
     await put(base, "alice", sent);
 
@@ -749,10 +546,6 @@ describe("PUT then GET round-trips byte-identically", () => {
   });
 
   it("accepts 3 and 4 alike, because it has no list of versions to be on", async () => {
-    // The client owns migration, so both versions are in circulation at once: a
-    // phone that has not updated pushes v3 and a browser that has pushes v4. The
-    // service stores each as it arrived and refuses neither — there is no allowlist
-    // here to add a version to, which is why v4 shipped without touching `server/`.
     const { base, store } = await startService();
     for (const version of [3, 4]) {
       const sent = docText("alice", 2, { schemaVersion: version });
@@ -764,11 +557,6 @@ describe("PUT then GET round-trips byte-identically", () => {
   });
 
   it("accepts 4 and 5 alike, and moves no counter, because migration is the client's", async () => {
-    // The v5 moves `sessionsDone` counters forward when a v4 document is
-    // read, in the client codec. The service must not do the same. A v4 document
-    // stored with push at 14 has to come back with push at 14, still stamped 4, so
-    // the client that pulls it runs the v4 → v5 step exactly once. A service that
-    // also migrated would move the counter twice and put that person a rung ahead.
     const { base, store } = await startService();
     for (const version of [4, 5]) {
       const sent = docText("alice", 2, { schemaVersion: version }).replace('"push": 0', '"push": 14');
@@ -782,10 +570,6 @@ describe("PUT then GET round-trips byte-identically", () => {
   });
 
   it("stores a v4 document with logged sets in it and derives nothing from them", async () => {
-    // `logged` is training content. It crosses the wire as opaque numbers, and the
-    // only column derived from `history` is its *length* — a fact about the
-    // document, not about the training. If this ever needs a SQL aggregate over
-    // `logged`, the service has become a consumer of the programme.
     const { base, store } = await startService();
     const sent = [
       "{",
@@ -818,10 +602,8 @@ describe("PUT then GET round-trips byte-identically", () => {
     expect((await put(base, "alice", sent)).status).toBe(200);
 
     const latest = store.latest("alice");
-    // Byte-for-byte, logs included. The GET hands the same bytes back.
     expect(latest?.docJson).toBe(sent);
     expect(latest?.schemaVersion).toBe(4);
-    // One session, whatever is inside it.
     expect(latest?.historyLength).toBe(1);
 
     expect(await (await get(base, "alice")).text()).toBe(sent);
@@ -829,9 +611,6 @@ describe("PUT then GET round-trips byte-identically", () => {
 
   it("holds history.length in the sessions_completed column", async () => {
     const { base, store } = await startService();
-    // The v3 document dropped `sessionsCompleted`; the column it populated now
-    // holds the length of the history, which is the same fact stated honestly.
-    // A document *with* a stray `sessionsCompleted` must not be believed over it.
     const sent = docText("alice", 3).replace('"cyclePosition"', '"sessionsCompleted": 999,\n  "cyclePosition"');
     const response = await put(base, "alice", sent);
     expect(((await response.json()) as Record<string, unknown>).historyLength).toBe(3);
@@ -843,8 +622,6 @@ describe("PUT then GET round-trips byte-identically", () => {
     const sent = docText("alice", 12);
     await put(service.base, "alice", sent);
 
-    // A second handle on the same path — this is what makes it a durability
-    // test rather than a test of an in-process cache.
     const reopened = openSnapshotStore({ file: service.file });
     try {
       expect(reopened.latest("alice")?.docJson).toBe(sent);
@@ -853,8 +630,6 @@ describe("PUT then GET round-trips byte-identically", () => {
     }
   });
 });
-
-// ─── Rejection leaves the database alone ────────────────────────────────────
 
 describe("a rejected PUT changes nothing", () => {
   it("rejects a malformed body with 400 and leaves the newest row untouched", async () => {
@@ -923,8 +698,6 @@ describe("a rejected PUT changes nothing", () => {
     expect(response.status).toBe(413);
     expect(store.count()).toBe(0);
 
-    // The same body is accepted under the default cap, so the 413 above is the
-    // cap doing its job rather than the body being malformed.
     const roomy = await startService();
     expect((await put(roomy.base, "alice", padded)).status).toBe(200);
   });
@@ -944,8 +717,6 @@ describe("a rejected PUT changes nothing", () => {
   });
 });
 
-// ─── Retention ──────────────────────────────────────────────────────────────
-
 describe("retention", () => {
   it("prunes one user to the cap and always keeps their newest", async () => {
     const retention = 5;
@@ -963,7 +734,6 @@ describe("retention", () => {
     expect(store.latest("alice")?.docJson).toBe(sent[11]);
     expect(store.latest("alice")?.historyLength).toBe(12);
 
-    // The survivors are the *newest* five, not an arbitrary five.
     expect(store.ids("alice")).toEqual([12, 11, 10, 9, 8]);
 
     expect(await (await get(base, "alice")).text()).toBe(sent[11]);
@@ -997,16 +767,11 @@ describe("retention", () => {
     await put(base, "bob", docText("bob", 1));
     await put(base, "bob", docText("bob", 2));
     const response = await put(base, "alice", docText("alice", 1));
-    // 1, not 3: a count of every row would tell each user how much the others
-    // train.
     expect(((await response.json()) as Record<string, unknown>).retained).toBe(1);
   });
 });
 
-// ─── The error handler, on a real route ─────────────────────────────────────
-
 describe("the error handler", () => {
-  /** The whole app, driven through `inject()`, plus a route of this test's own that throws. */
   async function appWithBoom() {
     const store = openSnapshotStore({ file: ":memory:" });
     const testAuth = createTestAuth(store);

@@ -53,8 +53,6 @@
  * is safe: there is no second number to keep in step with the one you changed.
  */
 
-// ─── Scalars ────────────────────────────────────────────────────────────────
-
 /**
  * The five movement patterns. `pull` is postural-only — see `Ladder.kind` in
  * `client/src/domain/types.ts`.
@@ -127,8 +125,6 @@ export interface Range {
   readonly max: number;
 }
 
-// ─── Results ────────────────────────────────────────────────────────────────
-
 export interface ExerciseRecord {
   readonly pattern: Pattern;
   readonly rungId: RungId;
@@ -190,8 +186,6 @@ export interface SessionResult {
   /** Empty on a cardio slot's own work — the daily block still records. */
   readonly exercises: readonly ExerciseRecord[];
 }
-
-// ─── State ──────────────────────────────────────────────────────────────────
 
 export interface SyncSettings {
   readonly baseUrl: string;
@@ -257,8 +251,6 @@ export interface StateDoc {
   readonly history: readonly SessionResult[];
   readonly settings: Settings;
 }
-
-// ─── Guards ─────────────────────────────────────────────────────────────────
 
 /**
  * Pure guards over the scalars above, and the only functions in this file.

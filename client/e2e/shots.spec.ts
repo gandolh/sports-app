@@ -1,11 +1,6 @@
 import { SCREENS, expect, ready, test } from "./fixtures.ts";
 import type { Scenario } from "./fixtures.ts";
 
-/**
- * The screen captures for the comparison with the board's comps. They are
- * written only when `SHOTS_DIR` is set, outside git, named
- * `<screen>-<theme>-<width>.png`.
- */
 declare const process: { readonly env: Readonly<Record<string, string | undefined>> };
 
 const DIR = process.env["SHOTS_DIR"];

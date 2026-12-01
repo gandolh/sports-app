@@ -1,42 +1,3 @@
-/*
- * sports-app's docs are an instrument too.
- *
- * `corpus/wiki/design-system.md` states the governing idea: **"This app is an
- * instrument, not a coach."** It reports state in large tabular numerals on a
- * plain white canvas, uses exactly one signal colour to mean "act now", and has
- * no opinion about your character.
- *
- * Four of its rules are hard, and are enforced here rather than merely quoted —
- * three of them are the ones design-guardrails.md calls template tells:
- *
- *   1. **`box-shadow: none` globally.** Not "used sparingly". Shadow-on-white is
- *      the single most recognisable template look, and Infima uses it by
- *      default on cards, the navbar, the search box and the mobile menu. All of
- *      it is off below.
- *   2. **No gradients anywhere.**
- *   3. **One theme, and it is light.** No `prefers-color-scheme` block, no dark
- *      variant. The reason given is worth keeping: two themes would double the
- *      palette and halve the attention on each half. There is no toggle:
- *      `colorMode.disableSwitch` in docusaurus.config.ts hard-codes light, and
- *      the token block below also covers [data-theme='dark'], so a crafted
- *      `?docusaurus-data-theme=dark` cannot repaint the site.
- *   4. **`--accent` is for one thing at a time.** In the app that list is
- *      exhaustive (primary button, countdown ring, filled rail, rung tick,
- *      sparkline, cue tick, focus ring). Documentation needs links to be
- *      distinguishable, so the accent additionally carries links here — stated
- *      as a deliberate extension rather than smuggled in.
- *
- * Elevation is surface tint and hairlines, exactly as in the app.
- *
- * **No red, no green-vs-red.** design-system.md's doctrine 2 is about comparison
- * affect, and it applies to prose as much as to a number: nothing here uses
- * colour to mark something as bad. `--warn` exists for destructive confirms only
- * and is the sole non-accent colour on the site.
- *
- * Archivo Variable, self-hosted, as in the app — deliberately not Inter, which
- * design-system.md names as the most-cited AI-generated-UI fingerprint.
- */
-
 @import "@fontsource-variable/archivo";
 
 :root,
@@ -64,8 +25,6 @@
 
   color-scheme: light only;
 
-  /* Infima's palette, re-pointed. The ramp is --accent darkened and lightened by
-     10/15/30% lightness, the steps Docusaurus's own generator uses. */
   --ifm-color-primary: var(--accent);
   --ifm-color-primary-dark: #0a6039;
   --ifm-color-primary-darker: #095b36;
@@ -98,16 +57,11 @@
   --ifm-heading-font-family: var(--font);
   --ifm-font-family-monospace: var(--font-mono);
 
-  /* Elevation is surface tint and hairlines (rule 1), so Infima's shadows go. */
   --ifm-global-shadow-lw: none;
   --ifm-global-shadow-md: none;
   --ifm-global-shadow-tl: none;
   --ifm-navbar-shadow: none;
 
-  /* No red, no green-vs-red. Every admonition is the warn ochre or plain surface —
-     an admonition is emphasis, not a verdict. :::note is Infima's "secondary",
-     :::tip "success", :::info "info", :::caution and :::warning "warning",
-     :::danger "danger". */
   --ifm-color-secondary-contrast-background: var(--surface-1);
   --ifm-color-secondary-contrast-foreground: var(--text-1);
   --ifm-color-secondary-dark: var(--hairline-2);
@@ -125,7 +79,6 @@
   --ifm-color-danger-dark: var(--warn);
 }
 
-/* Rule 3 of the doctrine, enforced rather than trusted. */
 *,
 *::before,
 *::after {
@@ -133,28 +86,20 @@
   background-image: none;
 }
 
-/* Focus rings are the one exception — they are a ring, not an elevation, and
-   removing them would break the accessibility floor design-guardrails.md sets. */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* Prose links only: Infima's --ifm-link-decoration would underline the sidebar,
-   the TOC and the navbar too. */
 .markdown a {
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
 
-/* "You are here". Not .menu__link--active: Infima puts that on the parent
-   category of the current page as well. */
 .menu__link[aria-current="page"] {
   font-weight: 600;
 }
 
-/* Type: negative tracking at display sizes, because default tracking at those
-   sizes is the tell that nobody set it. */
 .markdown h1 {
   letter-spacing: -0.02em;
 }
@@ -163,14 +108,11 @@
   letter-spacing: -0.015em;
 }
 
-/* Tabular numerals on every number that changes — non-optional in the app, and
-   these pages are mostly tables of them. */
 .markdown table,
 .markdown code {
   font-variant-numeric: tabular-nums;
 }
 
-/* Elevation is surface tint and hairlines. */
 .markdown table {
   width: 100%;
   border-collapse: collapse;
@@ -204,7 +146,6 @@
   border-radius: 8px;
 }
 
-/* --- Diagram frames ------------------------------------------------------ */
 .doc-diagram {
   margin: 1.75rem 0;
 }
@@ -224,7 +165,6 @@
   line-height: 1.45;
 }
 
-/* --- Key/value facts ----------------------------------------------------- */
 .doc-facts {
   display: grid;
   grid-template-columns: max-content 1fr;

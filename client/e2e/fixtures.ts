@@ -6,20 +6,9 @@ import { emptyDoc, serialise } from "../src/persistence/codec.ts";
 import { SESSION_KEY } from "../src/persistence/session.ts";
 import { STORAGE_KEYS } from "../src/persistence/store.ts";
 
-/**
- * The browser tests' world: Thursday 12 November 2026, 10:00 in Bucharest, and a
- * generated history of 16 sessions between 7 October and 11 November (Mondays,
- * Wednesdays and Fridays, the first week starting on its Wednesday). With the
- * rotation at 16 sessions, today is a Legs day, session 17.
- *
- * Nothing here is anybody's real data. The state service is never reached: every
- * `/api` request is answered here, and the first screen is built from local
- * storage alone.
- */
 export const NOW = "2026-11-12T10:00:00+02:00";
 export const USERNAME = "fixture";
 
-/** The days trained, as `YYYY-MM-DD`: 16 of them. */
 const TRAINED_DAYS: readonly string[] = [
   "2026-10-07",
   "2026-10-09",
@@ -47,22 +36,7 @@ function historyDoc(days: readonly string[]): StateDoc {
   return doc;
 }
 
-/** What the page starts with. */
-export type Scenario =
-  /** The 16-session history: a Legs day, session 17. */
-  | "history"
-  /** 15 sessions: a Push day. */
-  | "push"
-  /** 17 sessions, the last one this morning: a Cardio day. */
-  | "cardio"
-  /** Signed in with nothing recorded yet. */
-  | "empty"
-  /** A pre-accounts history on this browser, not yet adopted. */
-  | "legacy"
-  /** A stored document that cannot be read. */
-  | "unreadable"
-  /** Nobody signed in. */
-  | "signed-out";
+export type Scenario = "history" | "push" | "cardio" | "empty" | "legacy" | "unreadable" | "signed-out";
 
 interface Options {
   readonly scenario: Scenario;
@@ -114,7 +88,6 @@ export const test = base.extend<Options & { readonly world: undefined }>({
 
 export { expect };
 
-/** The screens the app has, as the address that reaches them. */
 export const SCREENS = {
   today: "/",
   player: "/?v=medium&i=0&d=0",
@@ -127,7 +100,6 @@ export const SCREENS = {
   "not-found": "/there-is-nothing-here",
 } as const;
 
-/** Waits for the app to have drawn something real. */
 export async function ready(page: Page): Promise<void> {
   await page.waitForSelector("h1, h2");
   await page.evaluate(() => document.fonts.ready);

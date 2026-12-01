@@ -1,51 +1,3 @@
-/**
- * The figure skeleton: bone lengths in, coordinates out.
- *
- * This module is the geometry half of the figure rig. It holds no React, no DOM and no
- * CSS — it turns a `Rig` (`types.ts`) plus a position on the 0..1 axis
- * `motion.ts` already produces into concrete joints and per-bone angles. Wave 2
- * turns those angles into `@keyframes`; the two figure rules in `index.ts` —
- * *CSS animation only, never a JS loop* and *a figure component never animates
- * itself* — mean this code runs **once per rung**, when the stylesheet is built,
- * and never per frame.
- *
- * ## Why coordinates are derived rather than drawn
- *
- * The five figures used to be ten hand-placed coordinate sets, and nothing tied
- * a pair together. Measured across each pair, one bone changed length by up to
- * 55%, and four of the five worst cases were anatomically impossible rather than
- * foreshortening (`push` arm 94.1 → 52.3; `hinge` torso 52.3 → 66.0 — a torso
- * cannot lengthen). Crossfading those two drawings dissolved one into the other,
- * which hid it. Moving between them would not: a bone that shortens 44% while
- * you watch is the most visible thing on the drawing.
- *
- * So the length is declared once and the pose is a set of *rotations* about it.
- * Rotation preserves length exactly, at every position, including the positions
- * nobody sampled. That is a stronger guarantee than any test, and it is the
- * reason this module exists rather than a linter rule.
- *
- * ## FK and IK, and why both are needed
- *
- * A freely swinging limb is one rotation: `solveFk`. That covers `prone` arms
- * (150° sweep) and `squat` arms (~70°), where the angle *is* the movement.
- *
- * The interesting half is the planted limbs. `push` keeps its hands at y=176 and
- * its feet at y=150/158 in *both* phases while the shoulder drops 44 units.
- * Measured as angles the arm rotates 4°, which is why the old table read as
- * "nothing happens" — what happens is the elbow folding to absorb the descent,
- * and that fold is not a number anybody can author twice consistently. It is
- * solved: `solveIk`, given the root, the planted target and two bone lengths.
- *
- * ## The one approximation, stated up front
- *
- * CSS interpolates the per-bone angles between the stops we emit; the true IK
- * path between two stops is not linear in those angles. So a planted hand can
- * drift slightly *between* samples even though it is exact *at* every sample.
- * `SAMPLES_PER_MOVING_SEGMENT` is chosen to keep that under half a stroke width,
- * and `worstTipDrift` measures it so the number is checkable rather than
- * asserted. A foot that skates on the floor is worse than the crossfade it
- * replaces.
- */
 import type { MotionTimeline } from "./motion.ts";
 import type {
   BendSign,
@@ -60,33 +12,13 @@ import type {
   RigLimbId,
 } from "./types.ts";
 
-/**
- * Below this, two points are the same point and a direction between them is
- * meaningless. Chosen well under the 0.01-unit precision any drawing needs, so
- * it only ever catches genuine degeneracy (a zero-length bone, a target sitting
- * on its own root) rather than a tight-but-real pose.
- */
 const EPSILON = 1e-9;
 
 const DEG_TO_RAD = Math.PI / 180;
 const RAD_TO_DEG = 180 / Math.PI;
 
-/**
- * Canonical iteration order for limbs. Exported because CSS output has to be
- * deterministic — two identical rigs must produce byte-identical stylesheets, or
- * every rung gets its own `@keyframes` block and the sharing that makes 38 rungs
- * cheap disappears. `Object.keys` would very nearly do, and would break the day
- * someone reorders a literal.
- */
 export const LIMB_IDS: readonly RigLimbId[] = ["armL", "armR", "legL", "legR"];
 
-/**
- * A single non-finite number here would blank an entire `<path>`: SVG drops a
- * path whose `d` contains `NaN`, so one bad divide loses a whole limb rather
- * than misplacing it. Every value crossing into the geometry is funnelled
- * through this, which turns "the arm vanished" into "the arm is at the origin" —
- * still wrong, but visibly wrong, and it cannot cascade.
- */
 function finite(value: number): number {
   return Number.isFinite(value) ? value : 0;
 }
@@ -106,13 +38,10 @@ function lerpJoint(a: Joint, b: Joint, t: number): Joint {
   };
 }
 
-/** A bone length: never negative, never NaN. A negative length would draw the
- * limb backwards, which reads as an inverted joint rather than as a typo. */
 function boneLength(value: number): number {
   return Math.max(0, finite(value));
 }
 
-/** Forward kinematics, entire: one rotation and one translation. */
 export function solveFk(root: Joint, angleDeg: number, length: number): Joint {
   const radians = finite(angleDeg) * DEG_TO_RAD;
   const reach = boneLength(length);
@@ -122,9 +51,6 @@ export function solveFk(root: Joint, angleDeg: number, length: number): Joint {
   };
 }
 
-/** Direction `from` → `to` in degrees, y-down, matching `RigBone.angleDeg`.
- * Coincident points have no direction; 0 is returned so callers cannot get NaN,
- * and every caller here has already handled the degenerate case. */
 export function angleBetween(from: Joint, to: Joint): number {
   const dx = finite(to.x) - finite(from.x);
   const dy = finite(to.y) - finite(from.y);
@@ -135,40 +61,11 @@ export function angleBetween(from: Joint, to: Joint): number {
 export interface IkSolution {
   readonly mid: Joint;
   readonly tip: Joint;
-  /** Absolute direction root → mid, degrees. */
   readonly upperAngleDeg: number;
-  /** Absolute direction mid → tip, degrees. */
   readonly lowerAngleDeg: number;
-  /**
-   * The target was unreachable and the chain was drawn at its nearest
-   * achievable extent instead — straight, when the target is farther than
-   * `upper + lower`; folded flat, when it is closer than `|upper - lower|`.
-   *
-   * Not an error: a straight limb one unit short of its target is the correct
-   * drawing of "as far as it goes", and it is what the old poses drew for
-   * `push`'s legs at the top of the rep. It is surfaced because a limb clamped
-   * across a *whole* loop means the rig's lengths and its target disagree, which
-   * is a rig bug the geometry cannot fix.
-   */
   readonly clamped: boolean;
 }
 
-/**
- * Two-bone inverse kinematics: place the mid joint so the tip lands on the
- * target.
- *
- * The circle-intersection has two mirror solutions and `bend` picks between
- * them. It is a property of the limb rather than of the frame on purpose — see
- * `BendSign`. Choosing per frame (nearest to the last one, say) is how a knee
- * inverts halfway through an animation, and the inversion is not gradual: the
- * joint snaps through the straight-limb singularity.
- *
- * The tip is built by rotating along the two bones rather than by taking the
- * target directly, so `|mid - root|` and `|tip - mid|` are exactly `upper` and
- * `lower` to floating-point precision. Length invariance is the guarantee this
- * whole module sells; landing on the target is the thing allowed to carry the
- * rounding error, and under clamping it is not satisfiable anyway.
- */
 export function solveIk(root: Joint, target: Joint, upper: number, lower: number, bend: BendSign): IkSolution {
   const rootX = finite(root.x);
   const rootY = finite(root.y);
@@ -178,23 +75,14 @@ export function solveIk(root: Joint, target: Joint, upper: number, lower: number
   const dy = finite(target.y) - rootY;
   const distance = Math.hypot(dx, dy);
 
-  // A target sitting on its own root has no direction to point at. Falling back
-  // to straight down (the way a slack limb hangs) keeps the output finite and
-  // deterministic; it cannot happen in a real rig, where a hand is never
-  // coincident with its shoulder.
   const dirX = distance > EPSILON ? dx / distance : 0;
   const dirY = distance > EPSILON ? dy / distance : 1;
 
   const reach = upperLength + lowerLength;
   const fold = Math.abs(upperLength - lowerLength);
   const clamped = distance > reach + EPSILON || distance < fold - EPSILON;
-  // The distance actually solvable. Everything below is exact for this value,
-  // which is what keeps a clamped limb a *straight* limb rather than a NaN.
   const solvable = clamp(distance, fold, reach);
 
-  // A zero-length bone is degenerate rather than wrong — a figure could
-  // legitimately declare a limb with no forearm — and the law of cosines below
-  // divides by `upperLength`, so it is handled here instead of guarded there.
   if (upperLength < EPSILON) {
     const tip = { x: rootX + dirX * lowerLength, y: rootY + dirY * lowerLength };
     const angle = Math.atan2(dirY, dirX) * RAD_TO_DEG;
@@ -203,8 +91,6 @@ export function solveIk(root: Joint, target: Joint, upper: number, lower: number
 
   const numerator = solvable * solvable + upperLength * upperLength - lowerLength * lowerLength;
   const denominator = 2 * solvable * upperLength;
-  // `solvable` is only near zero when the chain has folded flat onto itself,
-  // which requires `upper === lower`; the interior angle there is exactly 90°.
   const interior = denominator > EPSILON ? Math.acos(clamp(numerator / denominator, -1, 1)) : Math.PI / 2;
 
   const baseAngle = Math.atan2(dirY, dirX);
@@ -214,8 +100,6 @@ export function solveIk(root: Joint, target: Joint, upper: number, lower: number
     y: rootY + Math.sin(upperAngle) * upperLength,
   };
   const reachable = { x: rootX + dirX * solvable, y: rootY + dirY * solvable };
-  // Fully folded: `mid` and the reachable point coincide with nothing between
-  // them, so aim the lower bone back at the root, which is where the tip is.
   const lowerAngle =
     Math.hypot(reachable.x - mid.x, reachable.y - mid.y) > EPSILON
       ? Math.atan2(reachable.y - mid.y, reachable.x - mid.x)
@@ -234,34 +118,19 @@ export function solveIk(root: Joint, target: Joint, upper: number, lower: number
   };
 }
 
-// ─── Resolved output: what the solver hands back ─────────────────────────────
-
 export interface ResolvedBone {
   readonly from: Joint;
   readonly to: Joint;
-  /** Absolute direction `from` → `to`, degrees, y-down.
-   *
-   * Absolute, not relative to the parent bone. If wave 2 nests bones as SVG
-   * groups it needs each child's *local* angle, which is this minus its
-   * parent's — and because a difference of two linear interpolations is itself
-   * linear, interpolating local angles and interpolating absolute ones describe
-   * the same motion. Either nesting works; absolute is what the canonical
-   * skeleton table is written in. */
   readonly angleDeg: number;
-  /** As declared, and therefore as drawn: nothing scales a bone. */
   readonly length: number;
 }
 
 export interface ResolvedLimb {
   readonly rootId: LimbRoot;
-  /** One bone for an FK limb, two for IK. */
   readonly bones: readonly ResolvedBone[];
   readonly root: Joint;
-  /** The elbow/knee — `undefined` for a one-bone limb, which is exactly what
-   * `StickFigure` wants: absent means a straight line root → tip. */
   readonly mid: Joint | undefined;
   readonly tip: Joint;
-  /** The IK target at this position, or `undefined` for an FK limb. */
   readonly target: Joint | undefined;
   readonly clamped: boolean;
 }
@@ -324,23 +193,6 @@ function resolveLimb(limb: RigLimb, root: Joint, position: number): ResolvedLimb
   };
 }
 
-/**
- * The rig at any position on the 0..1 axis: `0` is the drawn `start` pose, `1`
- * the drawn `end`, and everything between is the same skeleton part-rotated.
- *
- * Position feeds three kinds of interpolation, and which kind each value gets is
- * the whole design:
- *
- *   - the shoulder anchor is **lerped as a point**, because it is a translation
- *     and CSS lerps `translate()` the same way, so the two agree exactly;
- *   - bone angles are **lerped as numbers**, and every length stays constant
- *     through the rotation;
- *   - IK mid joints are **re-solved**, never interpolated, so the planted tip is
- *     exact at every position this function is asked about.
- *
- * FK angles are lerped *as written*, which is what lets an author choose the
- * long way round a sweep — see `FkLimb`.
- */
 export function resolvePose(rig: Rig, position: number): RigPose {
   const t = clamp(finite(position), 0, 1);
   const shoulder = lerpJoint(rig.shoulder.start, rig.shoulder.end, t);
@@ -357,16 +209,10 @@ export function resolvePose(rig: Rig, position: number): RigPose {
   return { position: t, shoulder, hip, head: neck.to, neck, torso, limbs };
 }
 
-/** The rig at one of its two authored poses. The still frame under
- * `prefers-reduced-motion` is one of these, and so are the endpoints of every
- * loop. */
 export function resolvePhasePose(rig: Rig, phase: FigurePhase): RigPose {
   return resolvePose(rig, phase === "start" ? 0 : 1);
 }
 
-/** Every bone in a pose, paired with the id wave 2 names its `@keyframes` after.
- * Ordered deterministically — spine first, then `LIMB_IDS` — for the same reason
- * `LIMB_IDS` exists. */
 export function boneEntries(pose: RigPose): readonly (readonly [RigBoneId, ResolvedBone])[] {
   const entries: (readonly [RigBoneId, ResolvedBone])[] = [
     ["neck", pose.neck],
@@ -383,23 +229,6 @@ export function boneEntries(pose: RigPose): readonly (readonly [RigBoneId, Resol
   return entries;
 }
 
-/**
- * Each bone's angle relative to the bone it is drawn inside — what an SVG
- * `rotate()` on a nested group needs.
- *
- * The renderer nests bones the way the skeleton hangs: legs inside the torso
- * (they hang from the hip, its tip), a lower bone inside its upper bone, and the
- * neck, the torso and the arms directly on the shoulder anchor, which only
- * translates. Nesting is what keeps the figure in one piece *between* keyframe
- * stops: every joint is its parent's tip by construction, so no interpolation
- * can pull a knee off a thigh. Drawing each bone flat at an interpolated root
- * would not have that property — a root lerped as a point cuts the chord of the
- * arc its parent swings through, and the limb would detach mid-tween.
- *
- * Absolute angles in, so the difference of two continuous (unwrapped) sequences
- * is continuous too, and CSS can interpolate local angles stop to stop exactly
- * as it would absolute ones.
- */
 export function localAngles(pose: RigPose): ReadonlyMap<RigBoneId, number> {
   const absolute = new Map(boneEntries(pose).map(([id, bone]) => [id, bone.angleDeg]));
   const local = new Map<RigBoneId, number>();
@@ -410,8 +239,6 @@ export function localAngles(pose: RigPose): ReadonlyMap<RigBoneId, number> {
   return local;
 }
 
-/** The bone a bone is nested inside, or `undefined` when it sits on the
- * shoulder anchor. See `localAngles`. */
 export function boneParent(pose: RigPose, id: RigBoneId): RigBoneId | undefined {
   if (id === "neck" || id === "torso") return undefined;
   const [limbId, part] = id.split("-") as [RigLimbId, "upper" | "lower" | undefined];
@@ -419,9 +246,6 @@ export function boneParent(pose: RigPose, id: RigBoneId): RigBoneId | undefined 
   return pose.limbs[limbId].rootId === "hip" ? "torso" : undefined;
 }
 
-/** True when both phases name the same target — the limb the drift test cares
- * about, because its tip is *supposed* to be motionless for the whole loop.
- * Narrows to `IkLimb`, since only an IK limb has a target to plant. */
 export function isPlantedLimb(limb: RigLimb): limb is IkLimb {
   if (limb.kind !== "ik") return false;
   return (
@@ -430,55 +254,14 @@ export function isPlantedLimb(limb: RigLimb): limb is IkLimb {
   );
 }
 
-// ─── Sampling: the JS runs once, CSS does the rest ───────────────────────────
-
-/**
- * Interior samples emitted per *moving* timeline segment. Holds get no interior
- * samples at all — a hold is one still position, and subdividing it would emit
- * identical stops.
- *
- * ## Why 12
- *
- * Between two emitted stops CSS interpolates each bone's angle linearly, and the
- * true IK path is not linear in those angles. So a planted hand traces a shallow
- * arc off its plant and back: exact at every stop, worst at the midpoint. The
- * error falls off with the square of the angle step, so resolution buys a lot —
- * halving the step quarters the drift.
- *
- * `push` is the worst case in the content by a wide margin: a 94-unit arm chain
- * over a hand planted on the floor, with a shoulder that descends 44 units, so
- * the elbow folds through ~58° across half a loop. Measured on that geometry with
- * `worstTipDrift`, in figure units:
- *
- *     samples   2      4      6      8     10     12     16
- *     drift   5.05   2.51   1.66   1.23   0.97   0.80   0.59
- *
- * The budget is ~1 unit, which at the only call site's 132px is two thirds of a
- * device pixel. 12 clears it with room for wave 2 to re-author a pose without
- * re-deriving this number; 10 would clear it by 3%, which is not margin. No other
- * figure is close — `hinge` peaks at 0.27 and the two all-FK figures at zero,
- * because an FK angle is interpolated identically along both paths.
- *
- * The cost is CSS text and nothing else, since none of this runs per frame: the
- * longest clock in the content (`push-06` — descend, hold, return) has two moving
- * segments, so 26 stops per bone across ten bones. Raising it further is the
- * right lever if a re-authored pose blows the budget; accepting a foot that
- * skates is not, because a slide is worse than the crossfade this replaces.
- */
 export const SAMPLES_PER_MOVING_SEGMENT = 12;
 
 export interface RigSample {
-  /** Keyframe offset, 0..100. */
   readonly percent: number;
-  /** Position on the timeline's own axis: 0 = drawn `start`, 1 = drawn `end`. */
   readonly position: number;
   readonly pose: RigPose;
 }
 
-/** Bring `degrees` into the same revolution as `reference`, so a bone never
- * takes the long way round between two stops. Only matters where `atan2`'s
- * branch cut falls inside a sweep: without it, a bone crossing ±180° would be
- * told to spin 350° in one step rather than 10°. */
 function unwrapAngle(reference: number, degrees: number): number {
   return degrees + Math.round((reference - degrees) / 360) * 360;
 }
@@ -509,29 +292,12 @@ function unwrapPose(reference: RigPose, pose: RigPose): RigPose {
   };
 }
 
-/**
- * The timeline as a list of solved poses — one per keyframe stop wave 2 emits.
- *
- * Segment boundaries are always stops, and interior samples are only added
- * inside moving segments. That ordering is load-bearing: `buildTimeline`'s holds
- * are what separate `push-05` from `push-06`, and a hold only reads as a hold if
- * its two ends are exact stops with nothing between them. Sampling on a uniform
- * grid over the whole loop instead would smear the hold's edges by up to one
- * grid step and blunt the only cue the paused rungs have left.
- *
- * Times are cumulative, so consecutive stops always lie inside one segment,
- * where position is linear in time — which is what makes a plain `linear` CSS
- * animation the correct playback and what lets `worstTipDrift` find a midpoint
- * position by averaging two neighbours.
- */
 export function sampleTimeline(
   rig: Rig,
   timeline: MotionTimeline,
   samplesPerMovingSegment: number = SAMPLES_PER_MOVING_SEGMENT,
 ): readonly RigSample[] {
   const subdivisions = Math.max(1, Math.floor(finite(samplesPerMovingSegment)));
-  // A timeline with no segments cannot happen through `buildTimeline`, but a
-  // zero here would divide by zero below; one still pose is the honest answer.
   const totalMs = Math.max(1, finite(timeline.totalMs));
   const first = timeline.segments[0];
   if (!first) return [{ percent: 0, position: 0, pose: resolvePose(rig, 0) }];
@@ -566,21 +332,6 @@ export function sampleTimeline(
   return samples;
 }
 
-/**
- * The pose CSS actually paints part-way between two emitted stops.
- *
- * Deliberately dumb: it lerps the anchor, every bone angle and every bone length
- * as plain numbers and rebuilds the chain from them, because that is exactly
- * what an interpolated `translate()`/`rotate()` does — including lerping angles
- * *numerically* rather than by shortest arc, which is why `sampleTimeline`
- * unwraps them first.
- *
- * Two things follow. Bone lengths survive, since lerping a length between two
- * equal lengths returns it, which is why no bone can collapse between samples
- * the way interpolating *coordinates* collapsed `prone`'s arm to 26% of its
- * length at the midpoint of its 150° sweep. And IK targets do not survive
- * exactly, which is the approximation `worstTipDrift` measures.
- */
 export function blendPoses(a: RigPose, b: RigPose, t: number): RigPose {
   const blendBone = (from: Joint, first: ResolvedBone, second: ResolvedBone | undefined) => {
     const other = second ?? first;
@@ -633,19 +384,6 @@ export function blendPoses(a: RigPose, b: RigPose, t: number): RigPose {
   };
 }
 
-/**
- * Worst distance, in figure units, between where a limb's tip is drawn and where
- * it belongs, measured at the midpoint of every gap between emitted stops.
- *
- * This is the number that decides `SAMPLES_PER_MOVING_SEGMENT`, and it exists as
- * a function rather than as a comment so a rig re-authored in a later wave can
- * be checked in one line instead of re-derived by hand.
- *
- * Midpoints only: the error is zero at the stops by construction and, being a
- * smooth second-order deviation over each gap, is largest in the middle. FK
- * limbs contribute nothing — their angle is lerped in both paths, so the blend
- * *is* the truth — which leaves this measuring exactly the IK approximation.
- */
 export function worstTipDrift(
   rig: Rig,
   timeline: MotionTimeline,

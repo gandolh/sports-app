@@ -44,8 +44,6 @@ describe("ExerciseFigure — placeholder fallback", () => {
     mockPrefersReducedMotion(false);
     const { container, getByText } = render(<ExerciseFigure rung={{ name: "Archer Push-up", figureId: "archer" }} />);
     expect(getByText("Archer Push-up")).toBeTruthy();
-    // Exclude the injected <style> tag's own text when checking for leaked
-    // error/placeholder noise in the rendered content.
     const visibleText = Array.from(container.querySelectorAll(":scope > div > *:not(style)"))
       .map((el) => el.textContent)
       .join(" ");
@@ -82,7 +80,6 @@ describe("ExerciseFigure — registered figures", () => {
         }}
       />,
     );
-    // elevation -> rect, tempo dot + angle arc -> extra circles, unilateral -> dots.
     expect(container.querySelectorAll("rect").length).toBeGreaterThan(0);
     expect(container.querySelectorAll("circle").length).toBeGreaterThan(2);
   });
@@ -94,8 +91,6 @@ describe("ExerciseFigure — registered figures", () => {
   });
 });
 
-/** The animation class on the shoulder anchor, if any — every animated part
- * carries one, and the anchor is the one every rig has. */
 function clockOf(container: HTMLElement): string | undefined {
   return Array.from(container.querySelectorAll('[class*="exercise-figure-clock-"]'))
     .flatMap((element) => Array.from(element.classList))
@@ -107,7 +102,6 @@ describe("ExerciseFigure — one figure, and prefers-reduced-motion", () => {
     mockPrefersReducedMotion(false);
     const { container } = render(<ExerciseFigure rung={{ name: "Push-up", figureId: "push" }} />);
     expect(container.querySelectorAll(".exercise-figure__frame")).toHaveLength(1);
-    // One head: a duplicated figure would draw two.
     expect(container.querySelector(".exercise-figure__frame")?.querySelectorAll("circle")).toHaveLength(1);
   });
 
@@ -119,11 +113,6 @@ describe("ExerciseFigure — one figure, and prefers-reduced-motion", () => {
   });
 
   it("holds the END pose, unanimated, under prefers-reduced-motion", () => {
-    // This used to be "holds the start frame", and asserted it by checking that
-    // the element it had found *by* the class `--start` had the class `--start`
-    // — green whatever the figure showed, and contradicting the CSS, which held
-    // `end`. Here the claim is checked against the geometry: the anchor the DOM
-    // paints is the rig's `end` shoulder, and not its `start` one.
     mockPrefersReducedMotion(true);
     const { container } = render(<ExerciseFigure rung={{ name: "Push-up", figureId: "push" }} />);
     expect(clockOf(container)).toBeUndefined();
@@ -137,14 +126,10 @@ describe("ExerciseFigure — one figure, and prefers-reduced-motion", () => {
     const start = resolvePhasePose(PUSH_RIG, "start").shoulder;
     expect(x).toBeCloseTo(end.x, 2);
     expect(y).toBeCloseTo(end.y, 2);
-    // The two poses must differ, or the assertion above could not tell them apart.
     expect(Math.hypot(end.x - start.x, end.y - start.y)).toBeGreaterThan(10);
   });
 });
 
-// ─── The clock ──────────────────────────────────────────────────────────────
-
-/** Every rule text this instance injected, joined. */
 function injectedCss(container: HTMLElement): string {
   return Array.from(container.querySelectorAll("style"))
     .map((style) => style.textContent ?? "")
@@ -160,19 +145,15 @@ describe("ExerciseFigure — the modifier drives the animation clock", () => {
     const { container } = render(<ExerciseFigure rung={{ name: "Full push-up", figureId: "push" }} />);
     const css = injectedCss(container);
     const parts = Array.from(container.querySelectorAll('[class*="exercise-figure-clock-"]'));
-    // The anchor, the neck, the torso and push's four two-bone limbs.
     expect(parts).toHaveLength(11);
     for (const part of parts) {
       const clockClass = Array.from(part.classList).find((name) => name.startsWith("exercise-figure-clock-"))!;
-      // The class is only meaningful if the stylesheet that drives it shipped too.
       expect(css).toContain(`@keyframes ${clockClass}`);
       expect(css).toContain(`.${clockClass} { animation: ${clockClass}`);
     }
   });
 
   it("rung 5 and rung 6 of the push ladder animate differently in the DOM", () => {
-    // The whole reason the clock exists: same pose, same drawing, same overlays.
-    // If this passes vacuously the two rungs are indistinguishable again.
     mockPrefersReducedMotion(false);
     const five = render(<ExerciseFigure rung={{ name: "5", figureId: "push", modifier: PUSH_05 }} />);
     const six = render(<ExerciseFigure rung={{ name: "6", figureId: "push", modifier: PUSH_06 }} />);
@@ -187,8 +168,6 @@ describe("ExerciseFigure — the modifier drives the animation clock", () => {
     const { container } = render(<ExerciseFigure rung={{ name: "6", figureId: "push", modifier: PUSH_06 }} />);
     expect(injectedCss(container)).not.toContain("@keyframes exercise-figure-clock-");
     expect(container.querySelector('[class*="exercise-figure-clock-"]')).toBeNull();
-    // …and it is marked static. Which pose it holds is asserted against the
-    // geometry in the reduced-motion test above.
     expect(container.firstElementChild?.classList.contains("exercise-figure--static")).toBe(true);
   });
 
@@ -200,7 +179,6 @@ describe("ExerciseFigure — the modifier drives the animation clock", () => {
     expect(container.querySelectorAll("rect")).toHaveLength(1);
     const overlayLayer = container.querySelector(".exercise-figure__overlays");
     expect(overlayLayer?.querySelector("rect")).toBeTruthy();
-    // The overlay layer must not be one of the animated frames.
     expect(overlayLayer?.classList.contains("exercise-figure__frame")).toBe(false);
   });
 });

@@ -1,24 +1,3 @@
-/**
- * Create one local account, from the environment or a prompt.
- *
- *   SPORTS_APP_SEED_USERNAME=alice SPORTS_APP_SEED_PASSWORD=… npm run seed
- *   npm run seed            (asks for both; the password is not echoed)
- *
- * This app has no register page, so this is how an account comes to exist
- * besides "Sign in with Ward" creating one. It is also how existing history is
- * kept: snapshots are keyed by username, so creating an account with the same
- * name as an old stream makes that stream readable again. Ward is then linked
- * from that person's own settings, never matched by name.
- *
- * **Idempotent.** An account that already exists is left exactly as it is —
- * neither the password nor the role is touched — so this is safe to run on every
- * deploy. The name has to fit the document schema (`shared/username.ts`), which is
- * stricter than the library's own rule, and is refused here before anything is
- * written.
- *
- * The username and the password come from the environment or a prompt, **never
- * from a file in the repository**, and neither is printed.
- */
 import { createInterface } from "node:readline/promises";
 import { pathToFileURL } from "node:url";
 import { Writable } from "node:stream";
@@ -33,9 +12,6 @@ import { USERNAME_RULE, isValidUsername } from "@sports-app/shared/username.ts";
 import { seedUsers } from "../vendor/ward/ward-auth.js";
 import type { Accounts } from "../vendor/ward/ward-auth.js";
 
-/**
- * Ask a question on the terminal. With `hidden`, what is typed is not echoed.
- */
 async function ask(question: string, { hidden = false }: { hidden?: boolean } = {}) {
   let muted = false;
   const output = new Writable({
@@ -56,9 +32,6 @@ async function ask(question: string, { hidden = false }: { hidden?: boolean } = 
   }
 }
 
-/**
- * Create the account if it does not exist. Throws with a message fit to print.
- */
 export async function seedAccount({
   username,
   password,
@@ -82,7 +55,6 @@ export async function seedAccount({
 
   const owner = accounts ?? openAccounts(store.db);
   const result = await seedUsers(owner, [{ username: name, password, role }]);
-  // Streams keyed by a Ward subject are not orphans: the service links them at boot.
   await linkWardStreams(store, owner);
 
   return {

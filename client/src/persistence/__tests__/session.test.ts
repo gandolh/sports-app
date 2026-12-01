@@ -1,18 +1,3 @@
-/**
- * Session tests — "which username is this browser acting as".
- *
- * Small module, three properties worth holding:
- *
- *   1. **What goes in comes out**, trimmed and otherwise unmodified. In
- *      particular case is *not* folded, because the sync service rejects an
- *      uppercase username rather than folding it, and a client that folded would
- *      let two people believe they had separate accounts while sharing one
- *      document.
- *   2. **A rejected username writes nothing.** The failure is a returned message,
- *      never a throw and never a partial write.
- *   3. **Logging out removes the session key and nothing else.** No document is
- *      touched, because logging out is not a request to delete a history.
- */
 import { describe, expect, it } from "vitest";
 import { USERNAME_MAX_LENGTH } from "@sports-app/shared/username.ts";
 import { SESSION_KEY, clearCurrentUsername, currentUsername, setCurrentUsername } from "../session.ts";
@@ -77,8 +62,6 @@ describe("reading and writing the current username", () => {
   });
 
   it("rejects an uppercase username rather than folding it", () => {
-    // The service rejects it too, for the same reason. Folding here would produce
-    // a client that silently disagrees with the service about who you are.
     const storage = fakeStorage();
     const result = setCurrentUsername("Alice", { storage });
     expect(result.ok).toBe(false);
@@ -120,8 +103,6 @@ describe("reading and writing the current username", () => {
   });
 
   it("treats a junk stored value as nobody logged in, and leaves it alone", () => {
-    // A trip through the login screen costs nothing and creates nothing, so there
-    // is no repair worth attempting here — unlike an unreadable *document*.
     const storage = fakeStorage({ [SESSION_KEY]: "NOT A USERNAME" });
     expect(currentUsername({ storage })).toBeNull();
     expect(storage.map.get(SESSION_KEY)).toBe("NOT A USERNAME");
@@ -139,7 +120,6 @@ describe("logging out", () => {
 
     expect(currentUsername({ storage })).toBeNull();
     expect(storage.map.has(SESSION_KEY)).toBe(false);
-    // The training history is exactly where it was. Logging out is not a delete.
     expect(storage.map.has(STORAGE_KEYS.live("alice"))).toBe(true);
   });
 
@@ -151,9 +131,6 @@ describe("logging out", () => {
 
 describe("storage that is unavailable or hostile", () => {
   it("reports that it cannot remember, rather than pretending it did", () => {
-    // These tests run in the `node` environment, which has no localStorage at
-    // all — so injecting nothing is the blocked-storage path: the app can still
-    // run for this tab, but it will forget on reload.
     const result = setCurrentUsername("alice", {});
     expect(result.ok).toBe(false);
     if (result.ok) throw new Error("unreachable");

@@ -3,22 +3,6 @@ import { openAccounts } from "../plugins/auth/accounts.ts";
 import { SESSION_COOKIE_NAME, DEFAULT_ROLE } from "../plugins/auth/constants.ts";
 import type { AuthConfig } from "../config.ts";
 
-/**
- * Real accounts and real sessions for the service tests.
- *
- * The seam is deliberately *below* the guard, not in front of it. A test that
- * wants to be signed in as `alice` gets a genuine session row minted by the
- * library's own `startSession`, and the service's guard then does exactly what
- * it does in production. Stubbing the guard instead would make every "rejects
- * without a session" assertion tautological — and those assertions are the
- * point of having per-person streams at all.
- *
- * `store.db` is the snapshot store's own handle, as in production, so a test that
- * looks at the database file sees both tables. A store without one (the
- * "exploding" store the health test uses) gets a private in-memory database.
- */
-
-/** The auth config as `readAuthConfig` would produce it for local development. */
 export function testAuthConfig(overrides: Partial<AuthConfig> = {}): AuthConfig {
   return {
     publicOrigin: "http://localhost:5173",
@@ -41,7 +25,6 @@ export function createTestAuth(store: { db?: DatabaseSync }) {
     accounts,
     auth: testAuthConfig(),
 
-    /** Create the user if it does not exist yet, with no password. */
     async ensureUser(
       username: string,
       { password = null, role = DEFAULT_ROLE }: { password?: string | null; role?: string } = {},
@@ -51,7 +34,6 @@ export function createTestAuth(store: { db?: DatabaseSync }) {
       return accounts.createUser({ username, password, role });
     },
 
-    /** A `Cookie` header for a live local session as `username`, minted once. */
     async cookieFor(username: string) {
       const known = cookies.get(username);
       if (known !== undefined) return known;

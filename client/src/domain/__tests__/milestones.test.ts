@@ -1,13 +1,3 @@
-/**
- * The one property worth testing hardest here is the replay itself: a rung
- * index is a function of a session COUNT, and it is tempting to reach for
- * `doc.sessionsDone` — the document's CURRENT count — when asking what rung a
- * past session was on. That answers a different question and mislabels every
- * milestone with today's rung under an old session number, which reads as an
- * off-by-one rather than the category error it is. The first describe block
- * below sets `sessionsDone` to numbers wildly inconsistent with the replayed
- * history specifically to catch an implementation that reads them.
- */
 import { milestonesReached, totalWork } from "../milestones.ts";
 import { rungIndexAt } from "../schedule.ts";
 import { getRung, topRungIndex } from "../ladders.ts";
@@ -26,7 +16,6 @@ function docWith(history: readonly SessionResult[], sessionsDone: Partial<Record
   };
 }
 
-/** A minimal recorded session training a single pattern. `sets`/`targetValue` are arbitrary unless a test cares about the sum. */
 function sessionFor(pattern: Pattern, sets = 3, targetValue = 8): SessionResult {
   const rungId = `${pattern}-00-fixture` as RungId;
   return {
@@ -37,30 +26,17 @@ function sessionFor(pattern: Pattern, sets = 3, targetValue = 8): SessionResult 
   };
 }
 
-// ─── The replay trap ────────────────────────────────────────────────────────
-
 describe("milestonesReached replays history rather than trusting doc.sessionsDone", () => {
-  // Alternating push/squat sessions, one each per round: push lands on session
-  // numbers 1, 3, 5, ..., squat on 2, 4, 6, .... Fourteen of each — the law
-  // from progression-engine.md — so push's 14th session (overall #27) is the
-  // first to climb its rung, and squat's 14th (overall #28) is the first to
-  // climb its own.
   const history: SessionResult[] = [];
   for (let i = 0; i < 14; i++) {
     history.push(sessionFor("push"));
     history.push(sessionFor("squat"));
   }
 
-  // Deliberately absurd and inconsistent with the replay above: if the
-  // implementation ever reads these instead of counting history, every
-  // assertion below breaks.
   const doc = docWith(history, { push: 500, squat: 500, hinge: 999, core: 1, pull: 1 });
   const milestones = milestonesReached(doc);
 
   it("attributes the push rung advance to session 27, not to a count derived from sessionsDone", () => {
-    // Push's 14th session climbs from `push-03-knees` into the in-between
-    // rung, which is an ordinary advance. The named "first full push-up" is one
-    // rung later, and has its own test below.
     const found = milestones.find((m) => m.pattern === "push" && m.label.startsWith("Advanced to"));
     expect(found).toBeDefined();
     expect(found?.sessionNumber).toBe(27);
@@ -77,9 +53,6 @@ describe("milestonesReached replays history rather than trusting doc.sessionsDon
   });
 
   it("reaches squat's starting rung — a named rung nobody ever climbs into — on squat's very first session", () => {
-    // squat-02-bodyweight is squat's startRungIndex, so it is never entered by
-    // an increase in rung index; it must be attributed to session 2 (squat's
-    // first appearance in this alternating history) instead.
     const found = milestones.find((m) => m.pattern === "squat" && m.label.includes("bodyweight squat"));
     expect(found).toBeDefined();
     expect(found?.sessionNumber).toBe(2);
@@ -103,9 +76,6 @@ describe("milestonesReached replays history rather than trusting doc.sessionsDon
 });
 
 describe("the first full push-up comes one rung after the in-between rung", () => {
-  // The in-between rungs put `push-03a` between the knee push-up and the full push-up, so
-  // the named milestone moved from push's 14th session to its 28th. Its meaning
-  // did not move: it still fires on arriving at `push-04-full`.
   const history = Array.from({ length: 28 }, () => sessionFor("push"));
   const milestones = milestonesReached(docWith(history));
 
@@ -121,8 +91,6 @@ describe("the first full push-up comes one rung after the in-between rung", () =
     expect(found?.label).toBe(`Advanced to ${getRung("push", 3).name}.`);
   });
 });
-
-// ─── Empty document ─────────────────────────────────────────────────────────
 
 describe("an empty document", () => {
   const doc = docWith([]);
@@ -150,13 +118,7 @@ describe("an empty document", () => {
   });
 });
 
-// ─── The top-of-the-ladder ceiling ──────────────────────────────────────────
-
 describe("reaching the top of a ladder", () => {
-  // 90 push sessions is enough to climb from the startRungIndex all the way to
-  // topRungIndex (reached at push count 84) and sit there for 6 more sessions
-  // while the target cycles — the exact scenario the "no special case" note in
-  // schedule.ts describes.
   const history = Array.from({ length: 90 }, () => sessionFor("push"));
   const doc = docWith(history, { push: 90 });
   const milestones = milestonesReached(doc);
@@ -169,9 +131,6 @@ describe("reaching the top of a ladder", () => {
   });
 
   it("attributes it to the session that first reaches the top rung", () => {
-    // Cross-checked independently against rungIndexAt/topRungIndex rather than
-    // hard-coded, so a future re-tune of sessionsPerRung cannot silently break
-    // this test without anyone noticing why.
     let expectedSession = -1;
     for (let n = 1; n <= 90; n++) {
       if (rungIndexAt("push", n) === topRungIndex("push") && rungIndexAt("push", n - 1) !== topRungIndex("push")) {
@@ -195,8 +154,6 @@ describe("reaching the top of a ladder", () => {
   });
 });
 
-// ─── Total work ─────────────────────────────────────────────────────────────
-
 describe("totalWork", () => {
   it("splits reps and hold-seconds by the ladder unit and never mixes them", () => {
     const doc = docWith([
@@ -205,8 +162,8 @@ describe("totalWork", () => {
         position: 0,
         variant: "medium",
         exercises: [
-          { pattern: "push", rungId: "push-00-fixture", sets: 3, targetValue: 8 }, // 24 reps
-          { pattern: "core", rungId: "core-00-fixture", sets: 2, targetValue: 30 }, // 60 seconds
+          { pattern: "push", rungId: "push-00-fixture", sets: 3, targetValue: 8 },
+          { pattern: "core", rungId: "core-00-fixture", sets: 2, targetValue: 30 },
         ],
       },
     ]);
@@ -217,7 +174,6 @@ describe("totalWork", () => {
     expect(work.sessions).toBe(1);
     expect(work.perPattern.push).toEqual({ reps: 24, holdSeconds: 0 });
     expect(work.perPattern.core).toEqual({ reps: 0, holdSeconds: 60 });
-    // The two units never bleed into each other's total.
     expect(work.reps).not.toBe(work.reps + work.holdSeconds);
   });
 

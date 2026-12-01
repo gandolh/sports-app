@@ -6,11 +6,7 @@ import { buildTimeline, motionClassNames, motionStyles } from "./figures/motion.
 import { RigFigure } from "./figures/primitives.tsx";
 
 export interface ExerciseFigureProps {
-  /** Only the fields the figure system needs — callers can pass a full
-   * `Rung` straight through. */
   readonly rung: Pick<Rung, "name" | "figureId" | "modifier">;
-  /** Rendered size in px (square). Figures must stay legible around ~120,
-   * the smallest size an exercise card is expected to show one at. */
   readonly size?: number;
   readonly className?: string;
 }
@@ -34,15 +30,6 @@ function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
-/**
- * Overlays are driven entirely by `Rung.modifier` data — this is the piece
- * that lets a new rung reuse an existing drawing (see `figures/index.ts`).
- * Nothing here knows or cares which pose it is stacked on top of.
- *
- * They render **once**, in their own static layer, outside the animated
- * skeleton. An annotation that moved or pulsed with the body would be noise,
- * and the accent-coloured ones are the brightest thing on the drawing.
- */
 function renderOverlays(modifier: Modifier | undefined) {
   if (!modifier) return null;
   return (
@@ -55,11 +42,6 @@ function renderOverlays(modifier: Modifier | undefined) {
   );
 }
 
-// One shared, static stylesheet. Duplicated per instance if several figures
-// are on screen at once (a handful of exercise cards) — inert, identical
-// <style> tags cost negligible parse time and keep this component free of a
-// CSS-module/build-tool dependency it doesn't otherwise need. The per-rung
-// clock is a *second*, generated stylesheet — see `figures/motion.ts`.
 const STYLES = `
 .exercise-figure {
   position: relative;
@@ -101,31 +83,10 @@ const STYLES = `
 }
 `;
 
-/**
- * Renders a rung's figure by its `figureId`, moving the rig between its `start`
- * and `end` poses **on a clock derived from `Rung.modifier`** (`figures/motion.ts`).
- * That derivation is the whole point: five drawings cover 38 rungs, and what
- * separates two rungs sharing a pose is when the figure moves and when it stops.
- * A 3-second lowering takes three (scaled) seconds; a 2-second bottom hold
- * visibly stops at the bottom. Nothing here is per-rung — this component reads
- * data and emits CSS.
- *
- * An unregistered or missing `figureId` — including a typo in content data —
- * renders a labelled placeholder instead of throwing. This is the fallback the
- * whole app is expected to live behind for a while (see
- * `corpus/briefs/todo/10-svg-figures.md`), so it is deliberately presentable on
- * its own rather than an obvious placeholder box.
- */
 export function ExerciseFigure({ rung, size = 120, className }: ExerciseFigureProps) {
   const reducedMotion = usePrefersReducedMotion();
   const figure = getFigure(rung.figureId);
-  // A real branch, not a slowed animation: under reduced motion no keyframes are
-  // generated, no animation class is applied, and the figure's static `end` pose
-  // is what shows.
   const animated = !reducedMotion && figure !== undefined;
-  // Solving the rig and writing ~300 keyframe stops is cheap but not free, and
-  // this re-renders on every tick of the countdown beside it. Keyed on what the
-  // CSS actually depends on.
   const motion = useMemo(() => {
     if (!animated || !figure) return undefined;
     const timeline = buildTimeline(rung.figureId, rung.modifier);

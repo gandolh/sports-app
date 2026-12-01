@@ -1,6 +1,3 @@
-// Node environment: the player's state machine is four pure functions over a
-// prescription and a position, which is the reason they are exported separately
-// from the hook that renders them.
 import { describe, expect, it } from "vitest";
 import { prescribe } from "../../domain/schedule.ts";
 import { emptyDoc } from "../../persistence/codec.ts";
@@ -94,7 +91,6 @@ describe("advance", () => {
       taps += 1;
       expect(taps).toBeLessThan(20);
     }
-    // 3 push sets + 2 core + 2 posture.
     expect(taps).toBe(7);
   });
 
@@ -106,7 +102,6 @@ describe("advance", () => {
       taps += 1;
       expect(taps).toBeLessThan(20);
     }
-    // 5 rounds + 2 core + 2 posture.
     expect(taps).toBe(9);
   });
 });
