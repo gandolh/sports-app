@@ -177,3 +177,7 @@ rule. The owner calls stay on the wiki page.
 - Widened 2026-12-01 (owner, choosing "Add the look first"): the briefs cover the look too. The controller made these
   calls: impeccable's detector on the source, its product slop test as the judged half, and the rule that a change to
   the approved look is an Owner call.
+
+## Outcome (2026-12-01)
+
+Built as research only. [wiki/ai-tells.md](../../wiki/ai-tells.md) holds the result and [the todo](../../todos/unslop-the-ui.md) the Change rows. Words: 77 Change rows (76 em or en dashes, 46 of those lines in the exercise cues, and one name), 10 Owner calls, 9 Keep groups. Look: the detector gave 2 hits on 98 files (`overused-font` Keep, `bounce-easing` Owner), plus 1 hand-found Change (two links styled as buttons) and 10 Keep. Found outside the counts: a stale "325 movements" (186), a false "no bench or bar" claim in the reference, and a wrong fallback message on Plan and Progress. Nothing outside `corpus/` changed.

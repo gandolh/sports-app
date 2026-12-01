@@ -5,7 +5,7 @@ updated: 2026-12-01
 
 # AI tells in sports-app's text and look
 
-Research for [brief 08](../briefs/todo/08-find-the-ai-tells-in-the-ui-text.md). Nothing outside `corpus/` changed. Every Change row
+Research for [brief 08](../briefs/done/08-find-the-ai-tells-in-the-ui-text.md). Nothing outside `corpus/` changed. Every Change row
 (words and look) is in [the todo](../todos/unslop-the-ui.md), which waits for the owner's go on this page. Quoted strings are
 copied from the source as of 2026-12-01, so they keep its curly apostrophes and entities.
 

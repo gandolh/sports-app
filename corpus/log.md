@@ -1576,8 +1576,12 @@ the server declares its own `typescript`. The image (192 MB) turned healthy on s
 
 ## [2026-12-01] brief | Brief 08: Find the AI tells in sports-app's UI text
 
-Filed from the owner's ask of 2026-12-01 to unslop the UIs, one research brief per project with an interface. It reads the UI text against the unslop skill's patterns, presents the findings in `wiki/ui-text.md`, and puts the proposed changes in a todo for the owner's go. No code changes. See [briefs/todo/08-find-the-ai-tells-in-the-ui-text.md](briefs/todo/08-find-the-ai-tells-in-the-ui-text.md).
+Filed from the owner's ask of 2026-12-01 to unslop the UIs, one research brief per project with an interface. It reads the UI text against the unslop skill's patterns, presents the findings in `wiki/ui-text.md`, and puts the proposed changes in a todo for the owner's go. No code changes. See [briefs/done/08-find-the-ai-tells-in-the-ui-text.md](briefs/done/08-find-the-ai-tells-in-the-ui-text.md).
 
 ## [2026-12-01] brief | Brief 08 widened to the look
 
-The owner asked for the look as well as the words. The brief now also runs impeccable's detector over the UI source and reads the main screens against its product slop test; a change to an approved look is an Owner call. Its output moves to `wiki/ai-tells.md` and `todos/unslop-the-ui.md`. See [briefs/todo/08-find-the-ai-tells-in-the-ui-text.md](briefs/todo/08-find-the-ai-tells-in-the-ui-text.md).
+The owner asked for the look as well as the words. The brief now also runs impeccable's detector over the UI source and reads the main screens against its product slop test; a change to an approved look is an Owner call. Its output moves to `wiki/ai-tells.md` and `todos/unslop-the-ui.md`. See [briefs/done/08-find-the-ai-tells-in-the-ui-text.md](briefs/done/08-find-the-ai-tells-in-the-ui-text.md).
+
+## [2026-12-01] brief | Brief 08: the AI tells in sports-app UI text and look
+
+Research finished. The em dash is the one real tell (77 Change rows); 10 owner calls; the look is nearly clean. See [wiki/ai-tells.md](wiki/ai-tells.md), [todos/unslop-the-ui.md](todos/unslop-the-ui.md) and [briefs/done/08-find-the-ai-tells-in-the-ui-text.md](briefs/done/08-find-the-ai-tells-in-the-ui-text.md).
