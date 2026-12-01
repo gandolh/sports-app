@@ -54,6 +54,7 @@ screen on the new tokens, and Playwright 1.63.0 with the Floor specs in `client/
 
 ## Open
 
+- **AI tells in the UI** (2026-12-01, research only). [ai-tells.md](ai-tells.md): the em dash is the one real tell (77 Change rows, mostly in the exercise cues), plus 10 owner calls; the look is nearly clean. The Change rows wait in [the todo](../todos/unslop-the-ui.md) for the owner's go.
 - **Watch the figures move on a phone.** The rigged morph was checked as frozen
   frames in headless Chrome, not watched live. Easing the turnaround waits on
   that look.
