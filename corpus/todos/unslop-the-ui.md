@@ -1,9 +1,11 @@
 ---
 title: Unslop sports-app's UI text and look
 created: 2026-12-01
-status: open
+status: promoted
 tags: [ui, copy, research]
 ---
+
+Promoted 2026-12-02: the owner's ask to cut the narrative text is the go for the word rows. They are built by [brief 09](../briefs/todo/09-fewer-words-on-every-screen.md), which also takes the ten owner calls (see its Decisions).
 
 The findings, the reasons and the owner calls are on [the wiki page](../wiki/ai-tells.md). This todo waits for the owner's go on that page and on its ten owner calls. No brief is filed from it yet. Quoted strings are copied from the source as of 2026-12-01.
 

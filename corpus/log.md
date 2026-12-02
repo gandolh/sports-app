@@ -1585,3 +1585,7 @@ The owner asked for the look as well as the words. The brief now also runs impec
 ## [2026-12-01] brief | Brief 08: the AI tells in sports-app UI text and look
 
 Research finished. The em dash is the one real tell (77 Change rows); 10 owner calls; the look is nearly clean. See [wiki/ai-tells.md](wiki/ai-tells.md), [todos/unslop-the-ui.md](todos/unslop-the-ui.md) and [briefs/done/08-find-the-ai-tells-in-the-ui-text.md](briefs/done/08-find-the-ai-tells-in-the-ui-text.md).
+
+## [2026-12-02] brief | Briefs 09 to 14: less narrative, fewer elements, exercise art
+
+Filed from the owner's asks of 2026-12-02 ("reduce the narative text. Make it more minimalist and simple" and "for the exercise ones, can you use anidoodle and sprite-gen?"). 09 cuts the explaining text and applies the unslop word rows (the todo is promoted; the ask reverses brief 08's owner call 4 and the honest-note rulings for the notes it cuts). 10 removes four repeated elements and keeps every card. 11 is the exercise-art pilot (component, five drawings, the floor), 12 to 14 draw the push and squat, hinge and core, and pull ladders and retire the rig. Found while checking: the exercises already loop as rigged SVG figures, and Account's "325 movements" is wrong (the reference holds 186). See [briefs/todo/09-fewer-words-on-every-screen.md](briefs/todo/09-fewer-words-on-every-screen.md) and the others in that folder.
