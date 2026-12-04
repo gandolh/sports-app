@@ -240,11 +240,6 @@ function ProgressBody({ doc }: { readonly doc: StateDoc }) {
                 srLabel: `${work.sessions} sessions completed.`,
               },
               {
-                value: groupDigits(milestones.length),
-                label: "Milestones",
-                srLabel: `${milestones.length} milestones reached.`,
-              },
-              {
                 value: groupDigits(ladders.length),
                 label: "Ladders finished",
                 srLabel: `${ladders.length} ladders reached their top rung.`,

@@ -3,7 +3,6 @@ import { Link, createRoute, useNavigate } from "@tanstack/react-router";
 import { isVariant } from "@sports-app/shared/types.ts";
 import type { StateDoc, Variant } from "@sports-app/shared/types.ts";
 import { prescribe } from "../../domain/schedule.ts";
-import { totalWork } from "../../domain/milestones.ts";
 import type { PlayerPosition } from "../../session/useSession.ts";
 import { rootRoute } from "./__root.tsx";
 import { toLogin } from "./next.ts";
@@ -138,7 +137,6 @@ function Home({ doc, readOnly }: { readonly doc: StateDoc; readonly readOnly: st
       streak: currentStreak(byDay, now),
       cells: heatmap(byDay, now),
       weeks: weekGrid(byDay, now),
-      reps: totalWork(doc).reps,
     };
   }, [doc, now]);
 
@@ -251,11 +249,6 @@ function Home({ doc, readOnly }: { readonly doc: StateDoc; readonly readOnly: st
                       value: groupDigits(stats.streak),
                       label: "Day streak",
                       srLabel: `${stats.streak} days in a row.`,
-                    },
-                    {
-                      value: groupDigits(stats.reps),
-                      label: "Reps ever",
-                      srLabel: `${stats.reps} reps prescribed and completed, all time.`,
                     },
                   ]}
                 />

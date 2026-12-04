@@ -58,7 +58,7 @@ describe("/ — Today", () => {
     expect(screen.getByRole("img", { name: /^Trained on \d+ of the last 42 days\.$/ })).toBeTruthy();
     expect(screen.getByText(/^\d+ sessions completed\.$/)).toBeTruthy();
     expect(screen.getByText(/^\d+ days in a row\.$/)).toBeTruthy();
-    expect(screen.getByText(/reps prescribed and completed, all time\.$/)).toBeTruthy();
+    expect(screen.queryByText(/reps prescribed and completed, all time\.$/)).toBeNull();
   });
 
   it("lists today’s exercises with the target as prose, and leaves the postural notice to Plan", async () => {
@@ -256,7 +256,6 @@ describe("/progress", () => {
     expect(screen.getByRole("img", { name: /push rep target/i })).toBeTruthy();
     expect(document.querySelector("polyline")).toBeTruthy();
     expect(screen.getByText(/^\d+ sessions completed\.$/)).toBeTruthy();
-    expect(screen.getByText(/^\d+ milestones reached\.$/)).toBeTruthy();
     expect(screen.getByText(/^\d+ ladders reached their top rung\.$/)).toBeTruthy();
   });
 
@@ -415,23 +414,9 @@ describe("/account", () => {
     expect(screen.queryByRole("img", { name: /push rep target/i })).toBeNull();
   });
 
-  it("lists milestones newest first, keyed by session number", async () => {
+  it("has no milestones list; Progress holds it", async () => {
     seedUser(trained(130));
     await renderApp("/account");
-
-    const ordinals = Array.from(document.querySelectorAll('[data-testid="milestone-ordinal"]')).map((node) =>
-      Number((node.textContent ?? "").replace("Session ", "")),
-    );
-    expect(ordinals.length).toBeGreaterThan(1);
-    for (let index = 1; index < ordinals.length; index += 1) {
-      expect(ordinals[index - 1] ?? 0).toBeGreaterThanOrEqual(ordinals[index] ?? 0);
-    }
-  });
-
-  it("says so briefly rather than showing an empty list", async () => {
-    seedUser(emptyDoc(USERNAME));
-    await renderApp("/account");
-    expect(document.body.textContent).toContain("None yet.");
     expect(document.querySelectorAll('[data-testid="milestone"]')).toHaveLength(0);
   });
 

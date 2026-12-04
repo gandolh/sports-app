@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Link, createRoute } from "@tanstack/react-router";
 import { LADDERS, getRung, topRungIndex } from "../../domain/ladders.ts";
 import { rangeAt, rungIndexAt } from "../../domain/schedule.ts";
-import { milestonesReached, totalWork } from "../../domain/milestones.ts";
+import { totalWork } from "../../domain/milestones.ts";
 import { PATTERNS } from "@sports-app/shared/types.ts";
 import type { Pattern, StateDoc } from "@sports-app/shared/types.ts";
 import { rootRoute } from "./__root.tsx";
@@ -75,7 +75,6 @@ function AccountRoute() {
 
 function AccountBody({ doc }: { readonly doc: StateDoc }) {
   const work = totalWork(doc);
-  const milestones = milestonesReached(doc);
   const ceilings = PATTERNS.filter(
     (pattern) => rungIndexAt(pattern, doc.sessionsDone[pattern]) === topRungIndex(pattern),
   );
@@ -109,26 +108,6 @@ function AccountBody({ doc }: { readonly doc: StateDoc }) {
             </p>
           ))}
         </>
-      )}
-
-      <SectionHeading>Milestones</SectionHeading>
-      {milestones.length === 0 ? (
-        <p className="text-body text-tx2">None yet.</p>
-      ) : (
-        <ol>
-          {milestones.map((milestone, index) => (
-            <li
-              key={`${milestone.sessionNumber}-${index}`}
-              data-testid="milestone"
-              className="mt-[var(--sp-2)] rounded border border-line bg-s1 p-[var(--sp-3)] shadow-1"
-            >
-              <span data-testid="milestone-ordinal">
-                <Eyebrow className="text-tx3 tabular-nums">{`Session ${milestone.sessionNumber}`}</Eyebrow>
-              </span>
-              <p className="mt-[2px] text-body text-tx">{milestone.label}</p>
-            </li>
-          ))}
-        </ol>
       )}
     </>
   );

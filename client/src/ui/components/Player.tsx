@@ -20,7 +20,6 @@ import { SessionBar } from "./SessionBar.tsx";
 import { useWide } from "./useMedia.ts";
 import { StopRule } from "./StopRule.tsx";
 import { PatternIcon } from "./icons.tsx";
-import { LADDERS } from "../../domain/ladders.ts";
 import { lastRecordFor, sanitiseLog } from "./history.ts";
 import { rungSummary, targetLabel, unitWord } from "./format.ts";
 
@@ -130,17 +129,6 @@ function PlayerPage({
   const name = cardio ? item.protocol.label : item.rung.name;
   const setWord = cardio ? "Round" : "Set";
 
-  const ladder = cardio ? null : (
-    <div aria-hidden="true" className="mt-[var(--sp-2)] flex max-w-[200px] gap-[var(--sp-1)]">
-      {Array.from({ length: LADDERS[item.pattern].rungs.length }, (_, index) => (
-        <i
-          key={index}
-          className={`block h-2 flex-1 rounded-[3px] ${index === item.rungIndex ? "bg-accent" : "bg-line2"}`}
-        />
-      ))}
-    </div>
-  );
-
   const figure = (
     <div
       className={
@@ -173,13 +161,9 @@ function PlayerPage({
             <span>no ladder</span>
           </>
         ) : (
-          <>
-            <span>{rungSummary(item)}</span>
-            <span>{item.pattern} ladder</span>
-          </>
+          <span>{rungSummary(item)}</span>
         )}
       </p>
-      {ladder}
     </div>
   );
 
