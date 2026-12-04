@@ -248,7 +248,7 @@ export function save(doc: StateDoc, options: SaveOptions = {}): SaveResult {
       ok: false,
       error:
         `Could not write to browser storage: ${messageOf(cause)}. ` +
-        `Nothing was changed — the previously saved history is intact. ` +
+        `Nothing was changed. The previously saved history is intact. ` +
         `If storage is full, export and then clear other site data.`,
     };
   }
@@ -389,7 +389,7 @@ export async function requestPersistentStorage(doc: StateDoc): Promise<Persisten
     doc: { ...doc, settings: { ...doc.settings, persistGranted: granted } },
     note: granted
       ? "Storage is now marked persistent; the browser should not evict it."
-      : "The browser declined persistent storage. Your history can be evicted — export or sync regularly.",
+      : "The browser declined persistent storage. Your history can be evicted. Export or sync regularly.",
   };
 }
 

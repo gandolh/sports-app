@@ -17,7 +17,7 @@ export const RUNG_ID_PATTERN = /^(?:push|squat|hinge|core|pull)-\d{2}[a-z]?-[a-z
 
 export const POSTURAL_NOTICE =
   "Postural work, not pulling strength. With no bar or anchor, horizontal pulling " +
-  "cannot be trained at home — this slot builds the upper back and shoulder-blade " +
+  "cannot be trained at home. This slot builds the upper back and shoulder-blade " +
   "control that sitting takes away. The gap is real and this app does not pretend " +
   "otherwise.";
 
@@ -29,11 +29,11 @@ const PUSH_RUNGS: readonly Rung[] = [
     modifier: { elevation: "hands" },
     cues: [
       "Stand facing a wall two of your own foot-lengths back, feet hip-width, and place your hands flat on the wall at chest height, a little wider than your shoulders. Squeeze your glutes so you are one straight line from heel to head.",
-      "Bend your elbows and let your chest travel in until it is a hand's width from the wall, then push until your elbows are straight. Chest close to the wall is the rep — a short push does not count.",
+      "Bend your elbows and let your chest travel in until it is a hand's width from the wall, then push until your elbows are straight. Chest close to the wall is the rep. A short push does not count.",
       "Steady tempo: about one second in, one second out, and no pause at either end. This rung has no tempo modifier. Step your feet further back to make it harder, closer to make it easier.",
     ],
     stopRule:
-      "Stop the set the moment your hips sag or your lower back arches, even if your arms still feel fresh — that is failure of the plank, which is half of a push-up.",
+      "Stop the set the moment your hips sag or your lower back arches, even if your arms still feel fresh. That is failure of the plank, which is half of a push-up.",
   },
   {
     id: "push-02-knees-short-lever",
@@ -91,7 +91,7 @@ const PUSH_RUNGS: readonly Rung[] = [
     modifier: { eccentricSeconds: 3 },
     cues: [
       "Same full push-up setup as rung 4: hands under your shoulders, legs straight, one line from heel to head.",
-      'Count three full seconds on the way down only — "three, two, one" from straight arms to chest a fist off the floor. Then press back up at normal speed, about one second.',
+      'Count three full seconds on the way down only: "three, two, one" from straight arms to chest a fist off the floor. Then press back up at normal speed, about one second.',
       "There is no hold at the bottom. The instant your chest reaches its lowest point you reverse and press. The bottom is a turnaround, not a pause.",
     ],
     stopRule:
@@ -103,8 +103,8 @@ const PUSH_RUNGS: readonly Rung[] = [
     figureId: "push",
     modifier: { eccentricSeconds: 3, pauseSeconds: 2, pauseAt: "bottom" },
     cues: [
-      "Full push-up setup as in rung 5 — hands under your shoulders, legs straight, one line from heel to head — and the same three-second lowering count.",
-      "At the bottom, stop and hold completely still for two seconds — chest a fist off the floor, elbows at 45°, body still one straight line — then press up at normal speed.",
+      "Full push-up setup as in rung 5: hands under your shoulders, legs straight, one line from heel to head, and the same three-second lowering count.",
+      "At the bottom, stop and hold completely still for two seconds: chest a fist off the floor, elbows at 45°, body still one straight line. Then press up at normal speed.",
       "That hold is the only difference from rung 5: rung 5 turns around instantly at the bottom, this rung stops and waits there for a count of two. If you are not holding still and counting, you are doing rung 5.",
     ],
     stopRule:
@@ -116,8 +116,8 @@ const PUSH_RUNGS: readonly Rung[] = [
     figureId: "push",
     cues: [
       "Full push-up on the floor with your hands together under your chest, index fingers and thumbs touching to make a diamond. Feet hip-width, one line from heel to head.",
-      "Lower until your chest touches your hands, then press to straight elbows, keeping your elbows brushing close to your ribs instead of flaring wide — that is what shifts the work onto your triceps.",
-      "Steady tempo, one second down, one second up, no bottom hold. Rung 6's three-second lowering and two-second bottom hold are both dropped here — the narrow hands are this rung's difficulty, so do not carry its clock over.",
+      "Lower until your chest touches your hands, then press to straight elbows, keeping your elbows brushing close to your ribs instead of flaring wide. That is what shifts the work onto your triceps.",
+      "Steady tempo, one second down, one second up, no bottom hold. Rung 6's three-second lowering and two-second bottom hold are both dropped here. The narrow hands are this rung's difficulty, so do not carry its clock over.",
     ],
     stopRule:
       "Stop the set when your elbows start flaring out or your chest no longer reaches your hands. Wrists complaining is also a stop, not something to push through.",
@@ -129,9 +129,9 @@ const PUSH_RUNGS: readonly Rung[] = [
     modifier: { unilateral: true },
     safetyCritical: true,
     cues: [
-      "Safety check first: only start this rung if you can hold the bottom of a full push-up still for two seconds. If you cannot, stay on rung 8 — failing an archer twists your trunk over a wide, straight, loaded arm, which is a shoulder injury rather than a missed rep. Then set your hands much wider than shoulder-width, palms flat, fingers turned slightly outward.",
+      "Safety check first: only start this rung if you can hold the bottom of a full push-up still for two seconds. If you cannot, stay on rung 8. Failing an archer twists your trunk over a wide, straight, loaded arm, which is a shoulder injury rather than a missed rep. Then set your hands much wider than shoulder-width, palms flat, fingers turned slightly outward.",
       "Bend one arm and lower your chest toward that hand while the other arm stays nearly straight and slides out wide, carrying only a little weight. Press back up with the bending arm; the chest still travels to a fist off the floor on the working side.",
-      "Steady tempo, no bottom hold, and alternate sides every rep — each side counts as one rep, so if the target is an odd number, start the next set on the other side.",
+      "Steady tempo, no bottom hold, and alternate sides every rep. Each side counts as one rep, so if the target is an odd number, start the next set on the other side.",
     ],
     stopRule:
       "Stop the set when the straight arm starts bending to help, when your hips rotate to face the working hand, or when your chest stops reaching down to the working side.",
@@ -146,7 +146,7 @@ const SQUAT_RUNGS: readonly Rung[] = [
     cues: [
       "Stand facing a wall about a forearm's length away, feet hip-width, toes turned slightly out, with your fingertips resting flat on the wall at chest height.",
       "Sit down and back until the tops of your thighs are parallel with the floor, then stand up fully and squeeze your glutes at the top. Knees track over your toes; heels stay glued down.",
-      "Steady tempo — about one second down, one second up, no pause at the bottom. The fingertips are there to stop you tipping backward, never to take your weight.",
+      "Steady tempo, about one second down, one second up, no pause at the bottom. The fingertips are there to stop you tipping backward, never to take your weight.",
     ],
     stopRule:
       "Stop the set when your heels lift, your knees cave inward, or your hands go from steadying you to pressing hard into the wall to haul you up.",
@@ -161,7 +161,7 @@ const SQUAT_RUNGS: readonly Rung[] = [
       "Steady tempo: about one second down, one second up, moving continuously with no pause at the bottom.",
     ],
     stopRule:
-      "Stop the set when your heels lift, your knees fall inward, or you stop reaching parallel — a shallower squat is a different exercise, not a harder one.",
+      "Stop the set when your heels lift, your knees fall inward, or you stop reaching parallel. A shallower squat is a different exercise, not a harder one.",
   },
   {
     id: "squat-03-3s-down",
@@ -170,7 +170,7 @@ const SQUAT_RUNGS: readonly Rung[] = [
     modifier: { eccentricSeconds: 3 },
     cues: [
       "Same stance as rung 2: feet hip-width, toes slightly out, arms forward as a counterweight.",
-      'Count three full seconds on the way down only — "three, two, one" from standing to thighs parallel — then stand back up at normal speed, about one second.',
+      'Count three full seconds on the way down only: "three, two, one" from standing to thighs parallel. Then stand back up at normal speed, about one second.',
       "Do not hold at the bottom. The moment your thighs reach parallel you reverse and stand. The bottom is a turnaround, not a hold, and that is the entire difference between this rung and rung 4.",
     ],
     stopRule:
@@ -182,12 +182,12 @@ const SQUAT_RUNGS: readonly Rung[] = [
     figureId: "squat",
     modifier: { eccentricSeconds: 3, pauseSeconds: 2, pauseAt: "bottom" },
     cues: [
-      "Same stance as rung 3 — feet hip-width, toes slightly out, arms forward — and the same three-second lowering count from standing to thighs parallel.",
+      "Same stance as rung 3: feet hip-width, toes slightly out, arms forward, and the same three-second lowering count from standing to thighs parallel.",
       "At the bottom, stop and hold still for two seconds: thighs parallel, chest up, weight in the middle of your feet, still breathing. Nothing moves during the hold. Only then stand up, at normal speed.",
       "Rung 3 turns around instantly at parallel; this rung stops and waits there for a count of two. If you are not counting a still two-second hold at the bottom, you are doing rung 3.",
     ],
     stopRule:
-      "Stop the set when you cannot hold the bottom still — heels lifting, lower back rounding, or bouncing to get out of the hole all mean the set is over.",
+      "Stop the set when you cannot hold the bottom still: heels lifting, lower back rounding, or bouncing to get out of the hole all mean the set is over.",
   },
   {
     id: "squat-05-heels-elevated",
@@ -195,8 +195,8 @@ const SQUAT_RUNGS: readonly Rung[] = [
     figureId: "squat",
     modifier: { eccentricSeconds: 3, pauseSeconds: 2, pauseAt: "bottom", elevation: "heels" },
     cues: [
-      "Put your heels on a 2–4 cm book with the balls of your feet on the floor. Stance unchanged: hip-width, toes slightly out.",
-      "Now spend the extra range you just bought: descend past parallel until the backs of your thighs come close to your calves, then stand all the way up. Depth is what this rung adds — the elevation exists to let you sit lower, so go lower.",
+      "Put your heels on a 2 to 4 cm book with the balls of your feet on the floor. Stance unchanged: hip-width, toes slightly out.",
+      "Now spend the extra range you just bought: descend past parallel until the backs of your thighs come close to your calves, then stand all the way up. Depth is what this rung adds. The elevation exists to let you sit lower, so go lower.",
       "Keep rung 4's clock exactly: three seconds down, two seconds held still at the very bottom, then stand at normal speed. Same tempo as rung 4, deeper hole.",
     ],
     stopRule:
@@ -222,7 +222,7 @@ const SQUAT_RUNGS: readonly Rung[] = [
     modifier: { unilateral: true },
     cues: [
       "Step one foot a long stride forward with the back heel lifted, feet in line with your hips. Fingertips on a wall for balance if you need them.",
-      "Lower straight down until your back knee is an inch off the floor and your front thigh is parallel, then drive up through the front foot. Torso stays upright — you are going down, not lunging forward.",
+      "Lower straight down until your back knee is an inch off the floor and your front thigh is parallel, then drive up through the front foot. Torso stays upright. You are going down, not lunging forward.",
       "Same split squat and steady tempo as rung 5a: one second down, one second up, no bottom hold. The change is that your hand leaves the wall, so your legs balance you as well as lift you. Do all reps on one leg, then switch. The target is reps per leg.",
     ],
     stopRule:
@@ -250,7 +250,7 @@ const SQUAT_RUNGS: readonly Rung[] = [
     modifier: { unilateral: true },
     cues: [
       "Safety check first: only start this rung once rung 7 is controlled all the way down, because here there is no hand on the wall to catch you. Then stand on one leg, free leg straight out in front, arms forward, with a firm stack of folded blankets behind you at the lowest height you can still stand up from unaided.",
-      "Lower under control until you just touch the stack — touch, do not sit and rest — then stand straight back up on the same leg. Take a blanket off the stack as you get stronger; a full pistol is a touch down beside your own heel.",
+      "Lower under control until you just touch the stack. Touch, do not sit and rest. Then stand straight back up on the same leg. Take a blanket off the stack as you get stronger; a full pistol is a touch down beside your own heel.",
       "Steady tempo, one second down, one second up, no hold. Reps count per leg, and the free foot stays off the floor for the whole set.",
     ],
     stopRule:
@@ -265,7 +265,7 @@ const HINGE_RUNGS: readonly Rung[] = [
     figureId: "hinge",
     cues: [
       "Lie on your back, knees bent, heels about a hand's length from your backside, feet hip-width and flat. Arms by your sides, palms down.",
-      "Drive through your heels and lift your hips until you are a straight line from knee to shoulder, then lower until your backside just brushes the floor. Brushing is the bottom of the rep — do not settle and rest there.",
+      "Drive through your heels and lift your hips until you are a straight line from knee to shoulder, then lower until your backside just brushes the floor. Brushing is the bottom of the rep. Do not settle and rest there.",
       "Steady tempo, about one second up and one second down, with no hold at the top. This rung has no pause. Squeeze your glutes to finish the lift; do not arch your lower back to gain height.",
     ],
     stopRule:
@@ -279,7 +279,7 @@ const HINGE_RUNGS: readonly Rung[] = [
     cues: [
       "Same setup as rung 1: on your back, heels a hand's length from your backside, feet hip-width and flat.",
       "Lift your hips to the straight knee-to-shoulder line, then hold still there for two seconds with your glutes squeezed hard and your ribs pulled down so your lower back stays flat. Then lower over about one second until your backside brushes the floor.",
-      "The hold is at the top of every rep, not the bottom: rung 1 passes straight through the top, this rung stops there and counts two. Do not trade it for a rest at the bottom — the bottom is still just a brush.",
+      "The hold is at the top of every rep, not the bottom: rung 1 passes straight through the top, this rung stops there and counts two. Do not trade it for a rest at the bottom. The bottom is still just a brush.",
     ],
     stopRule:
       "Stop the set when the two-second hold makes your lower back arch or your hamstrings cramp, or when your hips sink during the hold.",
@@ -291,8 +291,8 @@ const HINGE_RUNGS: readonly Rung[] = [
     modifier: { unilateral: true },
     cues: [
       "On your back with one foot flat, heel a hand's length from your backside; lift the other leg with the knee bent and the shin roughly level, or hold it straight up. Arms by your sides for balance.",
-      "Push through the one planted heel and lift until knee, hip and shoulder line up, keeping your hips dead level — no dipping toward the free-leg side. Lower until your backside brushes the floor.",
-      "Steady tempo, one second up, one second down, and no hold at the top: rung 2's two-second pause is dropped here because one leg now does all the work. Reps count per side — finish one side, then switch.",
+      "Push through the one planted heel and lift until knee, hip and shoulder line up, keeping your hips dead level. No dipping toward the free-leg side. Lower until your backside brushes the floor.",
+      "Steady tempo, one second up, one second down, and no hold at the top: rung 2's two-second pause is dropped here because one leg now does all the work. Reps count per side. Finish one side, then switch.",
     ],
     stopRule:
       "Stop the set when your hips tilt, when the planted foot slides or your toes claw the floor, or when your hips stop reaching the straight line.",
@@ -303,9 +303,9 @@ const HINGE_RUNGS: readonly Rung[] = [
     figureId: "hinge",
     modifier: { unilateral: true },
     cues: [
-      "On your back with one foot flat and that heel pushed out until the knee is only slightly bent — roughly two hand-lengths further from your backside than on rung 3. Lift the other leg, knee bent or straight, arms by your sides.",
+      "On your back with one foot flat and that heel pushed out until the knee is only slightly bent, roughly two hand-lengths further from your backside than on rung 3. Lift the other leg, knee bent or straight, arms by your sides.",
       "Push down through the far heel and lift your hips until knee, hip and shoulder line up, hips dead level with no dip toward the free-leg side, then lower until your backside brushes the floor.",
-      "Steady tempo, one second up, one second down, still no hold at the top. The only change from rung 3 is how far out the heel sits: the straighter leg moves the work off your glutes and onto your hamstrings. Reps count per side — finish one side, then switch.",
+      "Steady tempo, one second up, one second down, still no hold at the top. The only change from rung 3 is how far out the heel sits: the straighter leg moves the work off your glutes and onto your hamstrings. Reps count per side. Finish one side, then switch.",
     ],
     stopRule:
       "Stop the set when your hips tilt, when the planted heel slides further away from you, or when your hamstring cramps rather than working hard.",
@@ -327,7 +327,7 @@ const HINGE_RUNGS: readonly Rung[] = [
     name: "Bilateral sliding leg curl",
     figureId: "hinge",
     cues: [
-      "Lie on your back on a smooth floor with a folded towel under each heel, knees bent about 90°, feet hip-width. Lift your hips into a bridge — one straight line from knee to shoulder — and keep them up for every rep of the set.",
+      "Lie on your back on a smooth floor with a folded towel under each heel, knees bent about 90°, feet hip-width. Lift your hips into a bridge, one straight line from knee to shoulder, and keep them up for every rep of the set.",
       "Keeping your hips up, slide both heels slowly away until your legs are nearly straight, then pull them back in under your knees. Your hips must not drop while the heels travel; holding that height is the exercise.",
       "Steady tempo: about two seconds sliding out, two seconds pulling back in, with no pause at either end. Both legs work together on this rung. Rung 4a stopped halfway. Now the heels travel all the way out.",
     ],
@@ -341,7 +341,7 @@ const HINGE_RUNGS: readonly Rung[] = [
     modifier: { eccentricSeconds: 5 },
     cues: [
       "Same setup as rung 5: a folded towel under each heel on a smooth floor, knees bent, hips lifted into the straight knee-to-shoulder line.",
-      'Now stretch the slide out to five full seconds — "five, four, three, two, one" as your heels travel away and your legs straighten — resisting slowly and fighting for every inch with your hamstrings.',
+      'Now stretch the slide out to five full seconds: "five, four, three, two, one" as your heels travel away and your legs straighten, resisting slowly and fighting for every inch with your hamstrings.',
       "Then let your hips down to the floor, pull your feet back in with the hips resting down, and lift into the bridge again for the next rep. That is the second difference from rung 5: five seconds out instead of two, and no loaded curl back in.",
     ],
     stopRule:
@@ -355,7 +355,7 @@ const HINGE_RUNGS: readonly Rung[] = [
     cues: [
       "Same bridge setup as rung 5 but with only one heel on a folded towel. Hold the other leg clear of the floor with the knee bent, and lift your hips into the straight knee-to-shoulder line.",
       "Slide the working heel slowly away until that leg is nearly straight, then pull it back in under your knee, hips staying up the whole time and level from side to side.",
-      "Steady tempo, about two seconds out and two seconds back, no pause at either end — do not carry rung 6's five-second count over. One leg now carries all of it, which is the only change from rung 5. Reps count per side — finish one side, then switch.",
+      "Steady tempo, about two seconds out and two seconds back, no pause at either end. Do not carry rung 6's five-second count over. One leg now carries all of it, which is the only change from rung 5. Reps count per side. Finish one side, then switch.",
     ],
     stopRule:
       "Stop the set when your hips drop or tilt toward the free leg, when the heel skids out faster than you meant to let it, or when your hamstring cramps.",
@@ -369,9 +369,9 @@ const CORE_RUNGS: readonly Rung[] = [
     figureId: "plank",
     range: SEC_20_45,
     cues: [
-      "Lie on your back with both arms pointing straight at the ceiling and both knees bent 90° above your hips. Press your lower back flat into the floor and keep it pressed for the whole hold — that flatness is the exercise.",
+      "Lie on your back with both arms pointing straight at the ceiling and both knees bent 90° above your hips. Press your lower back flat into the floor and keep it pressed for the whole hold. That flatness is the exercise.",
       "Slowly reach one arm overhead and the opposite leg out straight and low, just above the floor, then bring both back and swap sides. Keep alternating, slowly, for the whole time on the clock.",
-      "Breathe out as you extend. The clock runs continuously — there is no rest between sides.",
+      "Breathe out as you extend. The clock runs continuously. There is no rest between sides.",
     ],
     stopRule:
       "Stop the clock when your lower back lifts away from the floor and you cannot press it back down, even if time remains.",
@@ -383,7 +383,7 @@ const CORE_RUNGS: readonly Rung[] = [
     range: SEC_20_60,
     cues: [
       "Forearms on the floor with your elbows directly under your shoulders, feet hip-width, one straight line from heels to head, hips level with your shoulders.",
-      "Squeeze your glutes, tuck your ribs down toward your hips, and push the floor away with your forearms. Hold still and breathe normally for the whole time — this is a hold, not a rest position.",
+      "Squeeze your glutes, tuck your ribs down toward your hips, and push the floor away with your forearms. Hold still and breathe normally for the whole time. This is a hold, not a rest position.",
       "Look at the floor just ahead of your hands so your neck stays in line with your spine.",
     ],
     stopRule:
@@ -396,9 +396,9 @@ const CORE_RUNGS: readonly Rung[] = [
     modifier: { unilateral: true },
     range: SEC_30_90,
     cues: [
-      "Lie on one side with your forearm on the floor, elbow directly under your shoulder, feet stacked — or the lower knee down if stacking is too much. Lift your hips into one straight line from ankle to head.",
+      "Lie on one side with your forearm on the floor, elbow directly under your shoulder, feet stacked, or the lower knee down if stacking is too much. Lift your hips into one straight line from ankle to head.",
       "Push your bottom shoulder away from the floor and hold still with your hips stacked: the top hip must not drift backward or sink. Breathe normally.",
-      "The number on the clock is the total across both sides, not each side. Split it evenly — half the seconds on one side, half on the other, and switch at the halfway point.",
+      "The number on the clock is the total across both sides, not each side. Split it evenly. Half the seconds on one side, half on the other, and switch at the halfway point.",
     ],
     stopRule: "Stop the clock when the bottom hip sinks or you have to roll your chest toward the floor to stay up.",
   },
@@ -423,8 +423,8 @@ const CORE_RUNGS: readonly Rung[] = [
     range: SEC_15_45,
     safetyCritical: true,
     cues: [
-      "Safety check first: set up in exactly the hollow position of rung 4 — lower back pressed flat, shoulder blades and heels off the floor, arms overhead — and do not start rocking until you can hold that shape still. A rock driven by an arching back loads your lumbar spine instead of your abs.",
-      "Now rock the whole rigid shape back and forth between your upper back and your hips, like a rocking horse. The rock comes from staying stiff and shifting as one piece — your hips and shoulders must not open and close.",
+      "Safety check first: set up in exactly the hollow position of rung 4: lower back pressed flat, shoulder blades and heels off the floor, arms overhead. Do not start rocking until you can hold that shape still. A rock driven by an arching back loads your lumbar spine instead of your abs.",
+      "Now rock the whole rigid shape back and forth between your upper back and your hips, like a rocking horse. The rock comes from staying stiff and shifting as one piece. Your hips and shoulders must not open and close.",
       "Keep rocking continuously for the whole time on the clock. Rung 4 is dead still; this rung never stops moving.",
     ],
     stopRule:
@@ -437,9 +437,9 @@ const CORE_RUNGS: readonly Rung[] = [
     range: SEC_10_30,
     safetyCritical: true,
     cues: [
-      "Safety check first: sit on the floor with your hands flat beside your hips, or on two low books for extra clearance, shoulders pressed down away from your ears and elbows locked straight. If your wrists already sting in that position, do not start the clock — this rung fails through the wrists, not the abs.",
+      "Safety check first: sit on the floor with your hands flat beside your hips, or on two low books for extra clearance, shoulders pressed down away from your ears and elbows locked straight. If your wrists already sting in that position, do not start the clock. This rung fails through the wrists, not the abs.",
       "Push into the floor, lift your backside clear, and hold both knees tucked toward your chest with your feet off the floor. Only your hands touch the ground.",
-      "Hold still for the time on the clock. As it gets easier, extend your feet toward straight legs — but keep the tuck if straightening rounds your back.",
+      "Hold still for the time on the clock. As it gets easier, extend your feet toward straight legs, but keep the tuck if straightening rounds your back.",
     ],
     stopRule:
       "Stop the clock the moment your feet touch down or your elbows bend. Stop the set entirely if your wrists sting rather than your abs and shoulders working.",
@@ -454,7 +454,7 @@ const PULL_RUNGS: readonly Rung[] = [
     range: SEC_10_30,
     cues: [
       "Lie face down with your forehead on a folded towel, arms straight overhead and angled out about 45° each side so they form a Y. Thumbs pointing up.",
-      "Pull your shoulder blades down and together first, then lift both arms a few inches off the floor and hold. The lift is small — the work is the squeeze between your shoulder blades, not the height of your hands.",
+      "Pull your shoulder blades down and together first, then lift both arms a few inches off the floor and hold. The lift is small. The work is the squeeze between your shoulder blades, not the height of your hands.",
       "Hold for the time on the clock, breathing normally, forehead staying on the towel and legs relaxed. Do not lift your chest or arch your lower back to gain height.",
     ],
     stopRule:
@@ -466,7 +466,7 @@ const PULL_RUNGS: readonly Rung[] = [
     figureId: "prone",
     range: SEC_10_30,
     cues: [
-      "Same face-down setup, forehead on the towel — but your arms now go straight out to the sides at shoulder height, making a T. Thumbs up.",
+      "Same face-down setup, forehead on the towel, but your arms now go straight out to the sides at shoulder height, making a T. Thumbs up.",
       "Squeeze your shoulder blades together and lift both arms a few inches, then hold still. The T angle puts the work lower between your shoulder blades than rung 1's Y did.",
       "Hold for the whole time on the clock, chest and forehead staying down and your lower back quiet.",
     ],
@@ -480,7 +480,7 @@ const PULL_RUNGS: readonly Rung[] = [
     range: SEC_20_45,
     cues: [
       "Face down, forehead on the towel, arms overhead in the Y position from rung 1.",
-      "Hold the Y for a slow count of three, sweep your arms out to the T for three, then bend your elbows and pull them down to your ribs with palms facing forward for a W — three again. Then start over at the Y.",
+      "Hold the Y for a slow count of three, sweep your arms out to the T for three, then bend your elbows and pull them down to your ribs with palms facing forward for a W, three again. Then start over at the Y.",
       "Your hands stay off the floor for the entire time on the clock: the positions change, the hold never breaks. That unbroken flow is what makes this harder than holding one shape.",
     ],
     stopRule:
@@ -494,7 +494,7 @@ const PULL_RUNGS: readonly Rung[] = [
     cues: [
       "Face down, forehead on the towel, arms straight overhead with the backs of your hands held off the floor, thumbs up.",
       "Keeping your arms straight and clear of the floor the whole time, sweep them slowly out and all the way down to your hips, then slowly back overhead. One sweep out and back takes about four seconds.",
-      "Keep sweeping continuously for the time on the clock. If your hands touch down at either end it does not count — go slower and use a slightly smaller range instead.",
+      "Keep sweeping continuously for the time on the clock. If your hands touch down at either end it does not count. Go slower and use a slightly smaller range instead.",
     ],
     stopRule:
       "Stop the clock when your hands drag on the floor, when your lower back starts arching, or when the sweep turns into a jerky swing.",
@@ -507,7 +507,7 @@ const PULL_RUNGS: readonly Rung[] = [
     modifier: { pauseSeconds: 2, pauseAt: "bottom" },
     cues: [
       "Face down, forehead on the towel, arms overhead and off the floor with elbows slightly bent, palms facing each other.",
-      "Pull your elbows down toward your back pockets, driving them as far past your ribs as you can while squeezing your shoulder blades down and together. Hold that end position — the bottom of the pull — completely still for two seconds, then reach slowly back overhead.",
+      "Pull your elbows down toward your back pockets, driving them as far past your ribs as you can while squeezing your shoulder blades down and together. Hold that end position, the bottom of the pull, completely still for two seconds, then reach slowly back overhead.",
       "Repeat that pull-and-two-second-hold continuously for the time on the clock. Unlike rung 4's constant sweep, this rung stops and squeezes at the bottom of every repetition.",
     ],
     stopRule:
@@ -520,7 +520,7 @@ const PULL_RUNGS: readonly Rung[] = [
     range: SEC_20_45,
     cues: [
       "Face down, forehead on the towel. Move into the hardest end position you have earned on rung 5: elbows pulled down past your ribs, shoulder blades pinned down and together, hands off the floor.",
-      "Now simply stay there. No movement at all for the whole time on the clock — maximum squeeze held at the very end of the range, breathing shallow and steady.",
+      "Now simply stay there. No movement at all for the whole time on the clock. Maximum squeeze held at the very end of the range, breathing shallow and steady.",
       "Drive your shoulder blades down toward your back pockets rather than up toward your ears. The harder the squeeze, the more this rung gives you.",
     ],
     stopRule:
@@ -600,16 +600,16 @@ export const CARDIO: CardioProtocol = {
   movements: ["High knees, running in place", "Fast bodyweight squats"],
   prescribedBy: "breathlessness",
   cues: [
-    "Five rounds. Tap start, then go as hard as you can for the full sixty seconds — high knees or fast bodyweight squats, whichever you can drive hardest today.",
+    "Five rounds. Tap start, then go as hard as you can for the full sixty seconds: high knees or fast bodyweight squats, whichever you can drive hardest today.",
     "Judge every round by your breathing, not by a count. By the end of the minute you should be breathing far too hard to hold a conversation. There is no number to hit here and there never will be, because a number is something you can quietly pace yourself down to.",
-    "Rest as long as you like between rounds — the easy interval is simply the time before you tap Next. A round is only worth anything if you can go genuinely hard in the one after it.",
+    "Rest as long as you like between rounds. The easy interval is simply the time before you tap Next. A round is only worth anything if you can go genuinely hard in the one after it.",
     "Stop a round early if you feel chest pain, dizziness, or pain in a joint rather than hard work in your legs. Cut the round rather than easing off the intensity of the ones you do.",
   ],
   notice:
-    "Five hard minutes twice a week reaches roughly 20–45% of the guideline weekly " +
+    "Five hard minutes twice a week reaches roughly 20 to 45% of the guideline weekly " +
     "aerobic minimum. The fitness gains are largely achievable at this dose; the " +
-    "volume-dependent benefits — blood pressure, blood lipids, the dose-response " +
-    "mortality curve — are not. This app would rather say so than imply otherwise.",
+    "volume-dependent benefits are not: blood pressure, blood lipids, the dose-response " +
+    "mortality curve. This app would rather say so than imply otherwise.",
 };
 
 export function getRung(pattern: Pattern, index: number): Rung {

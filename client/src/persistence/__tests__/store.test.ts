@@ -633,7 +633,7 @@ describe("requestPersistentStorage", () => {
       const outcome = await requestPersistentStorage(emptyDoc(ALICE));
       expect(outcome.granted).toBe(false);
       expect(outcome.doc.settings.persistGranted).toBe(false);
-      expect(outcome.note).toContain("export or sync");
+      expect(outcome.note).toContain("Export or sync");
     } finally {
       vi.unstubAllGlobals();
     }

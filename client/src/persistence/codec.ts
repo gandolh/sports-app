@@ -230,7 +230,7 @@ export function parse(text: unknown, options: ParseOptions = {}): ParseResult {
   try {
     raw = JSON.parse(text);
   } catch (cause) {
-    return { ok: false, error: `not valid JSON — ${messageOf(cause)}` };
+    return { ok: false, error: `not valid JSON: ${messageOf(cause)}` };
   }
 
   if (!isPlainObject(raw)) {
@@ -256,7 +256,7 @@ export function parse(text: unknown, options: ParseOptions = {}): ParseResult {
       error:
         `schemaVersion: this document is version ${version} but this build ` +
         `understands up to ${CURRENT_SCHEMA_VERSION}. It was written by a newer ` +
-        `version of the app — update the app rather than editing the file down.`,
+        `version of the app. Update the app rather than editing the file down.`,
     };
   }
 
@@ -406,7 +406,7 @@ function checkKeys(ctx: Ctx, path: string, obj: JsonObject, allowed: readonly st
       ctx,
       path === "" ? found : `${path}.${found}`,
       suggestion
-        ? `unknown field — did you mean "${suggestion}"?`
+        ? `unknown field, did you mean "${suggestion}"?`
         : `unknown field. Allowed here: ${allowed.join(", ")}. ` +
             `(Keys starting with "_" are ignored, if you wanted a note.)`,
     );
@@ -503,7 +503,7 @@ function validateSessionsDone(ctx: Ctx, value: unknown): Readonly<Record<Pattern
       bad(
         ctx,
         path,
-        `missing — all five counters (${PATTERNS.join(", ")}) must be present, ` +
+        `missing. All five counters (${PATTERNS.join(", ")}) must be present, ` +
           `even for a pattern you have never trained (use 0).`,
       );
       complete = false;
@@ -548,7 +548,7 @@ function validateSettings(ctx: Ctx, value: unknown): Settings | undefined {
 function validateSync(ctx: Ctx, value: unknown): SyncSettings | null | undefined {
   if (value === null) return null;
   if (value === undefined) {
-    bad(ctx, "settings.sync", 'missing — expected null (sync not configured) or { "baseUrl": …, "secret": … }');
+    bad(ctx, "settings.sync", 'missing. Expected null (sync not configured) or { "baseUrl": …, "secret": … }');
     return undefined;
   }
   const obj = objectAt(ctx, "settings.sync", value);
@@ -670,8 +670,8 @@ function validateLogged(
     bad(
       ctx,
       path,
-      `expected at most ${sets} ${sets === 1 ? "entry" : "entries"} — one per set ` +
-        `this exercise prescribed — got ${arr.length}. Fewer is fine: logging some ` +
+      `expected at most ${sets} ${sets === 1 ? "entry" : "entries"}, one per set ` +
+        `this exercise prescribed, got ${arr.length}. Fewer is fine: logging some ` +
         `of the sets and stopping is normal, and leaving the field out entirely ` +
         `means "not logged".`,
     );
@@ -702,8 +702,8 @@ function validateRungId(ctx: Ctx, path: string, value: unknown): RungId | undefi
     bad(
       ctx,
       path,
-      `expected a rung id like "push-04-full" — one of ${PATTERNS.join(", ")} ` +
-        `followed by "-" and an identifier — got ${describe(value)}`,
+      `expected a rung id like "push-04-full", one of ${PATTERNS.join(", ")} ` +
+        `followed by "-" and an identifier, got ${describe(value)}`,
     );
     return undefined;
   }

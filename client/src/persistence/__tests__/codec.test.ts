@@ -220,7 +220,7 @@ describe("parse rejects malformed input", () => {
       corrupt((d) => (d["schemaVersion"] = future)),
       "newer version of the app",
     );
-    expect(error).toContain("update the app");
+    expect(error).toContain("Update the app");
     expect(error).toContain(`version ${future}`);
   });
 
@@ -1128,7 +1128,7 @@ describe("a hand-corrupted logged is refused, and the file is left alone", () =>
         exerciseAt(d, 0, 0)["sets"] = 1;
         exerciseAt(d, 0, 0)["logged"] = [8, 8];
       }),
-      "at most 1 entry ",
+      "at most 1 entry,",
     );
   });
 

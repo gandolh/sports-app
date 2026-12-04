@@ -571,7 +571,7 @@ describe("the cardio protocol", () => {
   });
 
   it("states its honest limit rather than hiding it", () => {
-    expect(CARDIO.notice).toMatch(/20–45%|20-45%/);
+    expect(CARDIO.notice).toMatch(/20 to 45%/);
     expect(CARDIO.notice.toLowerCase()).toContain("aerobic");
     expect(CARDIO.notice.length).toBeGreaterThan(120);
   });

@@ -24,14 +24,14 @@ const NAMED_ON_ENTRY: ReadonlyMap<RungId, string> = new Map([
 
 const NAMED_ON_COMPLETION: ReadonlyMap<RungId, string> = new Map([
   ["core-02-plank", "Held a 60-second front plank."],
-  ["core-03-side-plank", "Held 90 seconds of side plank, split across both sides — 45 on each."],
+  ["core-03-side-plank", "Held 90 seconds of side plank, split across both sides, 45 on each."],
 ]);
 
 function topOfLadderLabel(pattern: Pattern): string {
   const rung = getRung(pattern, topRungIndex(pattern));
   const noun = LADDERS[pattern].unit === "reps" ? "reps" : "seconds";
   return (
-    `Reached the top of the ${pattern} ladder (${rung.name}) — there is no rung ` +
+    `Reached the top of the ${pattern} ladder (${rung.name}). There is no rung ` +
     `above it, so the ${noun} target now cycles between its floor and its ` +
     "ceiling forever. That is the ceiling of floor-only training, not a setback."
   );
