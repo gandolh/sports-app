@@ -52,6 +52,7 @@ screen on the new tokens, and Playwright 1.63.0 with the Floor specs in `client/
 - **Copy** (2026-12-04). Brief 09 cut the explaining text on every screen (Today, Plan, Progress, Reference, Account, the
   settings blocks, the Player), rewrote the em dashes, renamed Log out to Sign out and dropped `--ease-spring`. The postural and
   cardio notes stay. Ready for deploy.
+- **Fewer elements** (2026-12-04). Brief 10 removed four repeats: the Reps ever tile on Today, the Milestones tile on Progress, the Milestones section on Account, and the rung ticks and "ladder" label in the Player. Every card stays. Ready for deploy.
 
 ## Open
 

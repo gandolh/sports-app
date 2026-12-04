@@ -10,7 +10,7 @@ After this, the screens say what a heading, a label or a control already says on
 
 ## Context
 
-On 2026-12-02 the owner wrote: "On the sports app reduce the narative text. Make it more minimalist and simple." This brief is the words half; [brief 10](../todo/10-fewer-elements-on-the-main-screens.md) is the elements half.
+On 2026-12-02 the owner wrote: "On the sports app reduce the narative text. Make it more minimalist and simple." This brief is the words half; [brief 10](../done/10-fewer-elements-on-the-main-screens.md) is the elements half.
 
 [Brief 08](../done/08-find-the-ai-tells-in-the-ui-text.md) found 77 Change rows (76 em dashes, almost all in the exercise cues in [ladders.ts](../../../client/src/domain/ladders.ts)) and ten owner calls, and left them in [the todo](../../todos/unslop-the-ui.md) and [ai-tells.md](../../wiki/ai-tells.md) to wait for the owner's go. The 2026-12-02 ask is that go for the word rows. This brief promotes the todo.
 
@@ -59,7 +59,7 @@ All settled. None of them is open.
 
 - `client/src/domain/library.ts` (generated), the schedule, the progression engine, anything under `server/` or `shared/`
 - `client/src/ui/figures/`, `ExerciseFigure.tsx` (the art briefs own them)
-- the layout of any screen: this brief deletes and shortens text and changes no structure, which is [brief 10](../todo/10-fewer-elements-on-the-main-screens.md)
+- the layout of any screen: this brief deletes and shortens text and changes no structure, which is [brief 10](../done/10-fewer-elements-on-the-main-screens.md)
 
 ## Steps
 

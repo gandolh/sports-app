@@ -96,7 +96,7 @@ Note how long each part takes you; the outcome records it.
 ## Files you must NOT touch
 
 - `client/src/domain/` (the rungs, ladders and timeline inputs), `client/src/ui/figures/` except as `ExerciseFigure.tsx` reads it
-- the Today and Player layouts, [brief 09](../done/09-fewer-words-on-every-screen.md) and [brief 10](10-fewer-elements-on-the-main-screens.md)'s files except `ExerciseRow.tsx` and `Player.tsx` if a box size must change
+- the Today and Player layouts, [brief 09](../done/09-fewer-words-on-every-screen.md) and [brief 10](../done/10-fewer-elements-on-the-main-screens.md)'s files except `ExerciseRow.tsx` and `Player.tsx` if a box size must change
 - the anidoodle clone and the sprite-gen install (read only)
 
 ## Steps

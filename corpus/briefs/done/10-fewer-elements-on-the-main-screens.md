@@ -64,3 +64,13 @@ After the build, from the vps-deploy checkout: `node cli.ts sports-app deploy` (
 ## Owner decisions
 
 Asked 2026-12-02 (owner): "On the sports app reduce the narative text. Make it more minimalist and simple." The owner asked for a simpler app and left the choice of what goes to the builder. The controller's calls: which element goes on each screen (listed under Decisions).
+
+## Outcome (2026-12-04)
+
+Built in one commit (`e384ff9`); `npm run check` exit 0.
+
+- **Owner decisions.** Asked 2026-12-02 (owner): reduce the narrative text and keep it simple. Answered 2026-12-04 (owner): "Build as written" for brief 09, the same lane. The four removals are the controller's calls as the brief lists them, which the owner may overrule.
+- **Removed.** Today's Reps ever tile (and the now-unused reps stat); Progress's Milestones tile; Account's Milestones section; the Player's rung ticks and the "{pattern} ladder" span (and the `LADDERS` import). Every card and surface stays.
+- **Tests.** Today asserts the reps label is gone; Progress no longer asserts the milestones tile; Account's milestone tests became one check that the list is absent. Progress still tests the `milestone` rows.
+- **Shots.** Before and after, Today, Progress, Account and the Player at 1280x800 light and 390x844 dark, in the run's scratch folder. Today's card and Progress's totals card balance with two tiles.
+- **Owner steps.** From the vps-deploy checkout: `node cli.ts sports-app deploy`. Then look at Today and the Player on an Android phone.

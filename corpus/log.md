@@ -1593,3 +1593,7 @@ Filed from the owner's asks of 2026-12-02 ("reduce the narative text. Make it mo
 ## [2026-12-04] brief | Brief 09: Fewer words on every screen
 
 Built. The explaining paragraphs and notes are cut from Today, Plan, Progress, Reference, Account, the Backup and Sign-in blocks and the Player; the Today help line stays as screen-reader text for `aria-describedby`. 65 of the 77 dash rows were applied and 12 fell away with the cuts; `Log out` became `Sign out`, the dots say "done", and `--ease-spring` is gone. The postural note left the expanded Today row. Cues and ladder facts are unchanged apart from the dash. See [briefs/done/09-fewer-words-on-every-screen.md](briefs/done/09-fewer-words-on-every-screen.md).
+
+## [2026-12-04] brief | Brief 10: Fewer elements on the main screens
+
+Built. The Reps ever tile (Today), the Milestones tile (Progress), the Milestones section (Account) and the Player's rung ticks and "ladder" label are gone; every card stays. See [briefs/done/10-fewer-elements-on-the-main-screens.md](briefs/done/10-fewer-elements-on-the-main-screens.md).
