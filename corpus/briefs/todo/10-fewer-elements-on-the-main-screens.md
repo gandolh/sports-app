@@ -2,7 +2,7 @@
 
 After this, Today, Progress, Account and the Player each show one fewer thing that another screen already shows, and every card, island and surface stays.
 
-**Depends on:** [brief 09](09-fewer-words-on-every-screen.md) (it edits the same route files, so run it first).
+**Depends on:** [brief 09](../done/09-fewer-words-on-every-screen.md) (it edits the same route files, so run it first).
 
 **Builder:** Sonnet. Four screens, each a small deletion.
 

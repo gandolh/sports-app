@@ -144,7 +144,6 @@ physical key; on 56px it is 4px off a pill, and a pill reads as a template.
 ```css
 --dur-instant: 90ms;  --dur-fast: 160ms;  --dur-base: 240ms;  --dur-slow: 520ms;
 --ease-out: cubic-bezier(0.2,0,0,1);  --ease-in: cubic-bezier(0.4,0,1,1);
---ease-spring: cubic-bezier(0.34,1.4,0.64,1);   /* used exactly once, on segment fill */
 ```
 
 1. **Chrome motion only ever confirms a state change.** Nothing in the interface animates

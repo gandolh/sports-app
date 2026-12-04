@@ -5,7 +5,7 @@ status: promoted
 tags: [ui, copy, research]
 ---
 
-Promoted 2026-12-02: the owner's ask to cut the narrative text is the go for the word rows. They are built by [brief 09](../briefs/todo/09-fewer-words-on-every-screen.md), which also takes the ten owner calls (see its Decisions).
+Promoted 2026-12-02: the owner's ask to cut the narrative text is the go for the word rows. They are built by [brief 09](../briefs/done/09-fewer-words-on-every-screen.md), which also takes the ten owner calls (see its Decisions).
 
 The findings, the reasons and the owner calls are on [the wiki page](../wiki/ai-tells.md). This todo waits for the owner's go on that page and on its ten owner calls. No brief is filed from it yet. Quoted strings are copied from the source as of 2026-12-01.
 
@@ -107,43 +107,43 @@ Every cue row below is in `client/src/domain/ladders.ts`, so the cue facts (reps
 
 | File and line | Today | Proposed | Pattern |
 |---|---|---|---|
-| `client/src/ui/routes/index.tsx:340` | `so no owner is recorded in it —{" "}` | `so no owner is recorded in it. It holds{" "}` | 13 |
-| `client/src/ui/routes/index.tsx:368` | `usually repairable by hand — it is plain JSON` | `usually repairable by hand. It is plain JSON` | 13 |
+| `client/src/ui/routes/index.tsx:340` | `so no owner is recorded in it —{" "}` | `so no owner is recorded in it. It holds{" "}` | 13, gone with the cut |
+| `client/src/ui/routes/index.tsx:368` | `usually repairable by hand — it is plain JSON` | `usually repairable by hand. It is plain JSON` | 13, gone with the cut |
 
 ### Player
 
 | File and line | Today | Proposed | Pattern |
 |---|---|---|---|
-| `client/src/ui/components/Player.tsx:256` | `Log the set, or just tap next — nothing here is required.` | `Log the set, or just tap next. Nothing here is required.` | 13 |
+| `client/src/ui/components/Player.tsx:256` | `Log the set, or just tap next — nothing here is required.` | `Log the set, or just tap next. Nothing here is required.` | 13, gone with the cut |
 
 ### Progress
 
 | File and line | Today | Proposed | Pattern |
 |---|---|---|---|
-| `client/src/ui/routes/progress.tsx:262` | `log — this line was knowable on day one.` | `log. This line was knowable on day one.` | 13 |
-| `client/src/ui/routes/progress.tsx:274` | `Nothing yet — the first one lands the first time` | `Nothing yet. The first one lands the first time` | 13 |
+| `client/src/ui/routes/progress.tsx:262` | `log — this line was knowable on day one.` | `log. This line was knowable on day one.` | 13, gone with the cut |
+| `client/src/ui/routes/progress.tsx:274` | `Nothing yet — the first one lands the first time` | `Nothing yet. The first one lands the first time` | 13, gone with the cut |
 
 ### Plan
 
 | File and line | Today | Proposed | Pattern |
 |---|---|---|---|
-| `client/src/ui/routes/plan.tsx:144` | `not when the calendar does — ` | `not when the calendar does. ` | 13 |
-| `client/src/ui/routes/plan.tsx:206` | `so a week away changes nothing here — you come back to` | `so a week away changes nothing here. You come back to` | 13 |
+| `client/src/ui/routes/plan.tsx:144` | `not when the calendar does — ` | `not when the calendar does. ` | 13, gone with the cut |
+| `client/src/ui/routes/plan.tsx:206` | `so a week away changes nothing here — you come back to` | `so a week away changes nothing here. You come back to` | 13, gone with the cut |
 
 ### Account
 
 | File and line | Today | Proposed | Pattern |
 |---|---|---|---|
-| `client/src/ui/routes/account.tsx:125` | `Nothing yet — the first one lands the first time` | `Nothing yet. The first one lands the first time` | 13 |
+| `client/src/ui/routes/account.tsx:125` | `Nothing yet — the first one lands the first time` | `Nothing yet. The first one lands the first time` | 13, gone with the cut |
 | `client/src/ui/routes/account.tsx:281` | `has reached the top of its ladder — ${rung.name}. ` | `has reached the top of its ladder: ${rung.name}. ` | 13 |
-| `client/src/ui/routes/account.tsx:59` | `A bodyweight exercise reference — 325 movements with instructions` | `A bodyweight exercise reference, 325 movements with instructions` | 13 |
-| `client/src/ui/routes/account.tsx:126` | `from the home screen.` | `from Today.` | 11 |
+| `client/src/ui/routes/account.tsx:59` | `A bodyweight exercise reference — 325 movements with instructions` | `A bodyweight exercise reference, 325 movements with instructions` | 13, gone with the cut |
+| `client/src/ui/routes/account.tsx:126` | `from the home screen.` | `from Today.` | 11, gone with the cut |
 
 ### Exercise reference
 
 | File and line | Today | Proposed | Pattern |
 |---|---|---|---|
-| `client/src/ui/routes/library.tsx:39` | `asked to do next — the programme is still the five ladders` | `asked to do next. The programme is still the five ladders` | 13 |
+| `client/src/ui/routes/library.tsx:39` | `asked to do next — the programme is still the five ladders` | `asked to do next. The programme is still the five ladders` | 13, gone with the cut |
 
 ### Backup
 
@@ -151,7 +151,7 @@ Every cue row below is in `client/src/domain/ladders.ts`, so the cue facts (reps
 |---|---|---|---|
 | `client/src/ui/components/SyncSettings.tsx:48` | `Backing up now is safe — there is nothing there to lose.` | `Backing up now is safe. There is nothing there to lose.` | 13 |
 | `client/src/ui/components/SyncSettings.tsx:77` | `documents by hand — both are plain JSON.` | `documents by hand. Both are plain JSON.` | 13 |
-| `client/src/ui/components/SyncSettings.tsx:143` | `is also uploaded to it — the app never waits for that` | `is also uploaded to it. The app never waits for that` | 13 |
+| `client/src/ui/components/SyncSettings.tsx:143` | `is also uploaded to it — the app never waits for that` | `is also uploaded to it. The app never waits for that` | 13, gone with the cut |
 
 ### Milestone labels
 

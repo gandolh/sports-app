@@ -1,12 +1,12 @@
 ---
-summary: What an unslop pass would change in sports-app's UI text and look, researched 2026-12-01 (brief 08, nothing changed). The words have one real tell, the em dash (77 Change rows, 76 of them dashes, nearly all in the exercise cues), and 10 Owner calls; no AI vocabulary, emoji, exclamation mark or chatbot phrase. The look is nearly clean (detector 2 hits on 98 files; 1 Change finding, 1 Owner, 10 Keep). The Change rows wait in the todo for the owner's go.
-updated: 2026-12-01
+summary: What an unslop pass would change in sports-app's UI text and look, researched 2026-12-01 (brief 08, nothing changed). The words have one real tell, the em dash (77 Change rows, 76 of them dashes, nearly all in the exercise cues), and 10 Owner calls; no AI vocabulary, emoji, exclamation mark or chatbot phrase. The look is nearly clean (detector 2 hits on 98 files; 1 Change finding, 1 Owner, 10 Keep). Built 2026-12-04 by brief 09 (the word rows, 65 applied, 12 gone with the cuts); the look row waits.
+updated: 2026-12-04
 ---
 
 # AI tells in sports-app's text and look
 
-Research for [brief 08](../briefs/done/08-find-the-ai-tells-in-the-ui-text.md). Nothing outside `corpus/` changed. Every Change row
-(words and look) is in [the todo](../todos/unslop-the-ui.md), which waits for the owner's go on this page. Quoted strings are
+Research for [brief 08](../briefs/done/08-find-the-ai-tells-in-the-ui-text.md). Nothing outside `corpus/` changed then. Every Change row
+(words and look) is in [the todo](../todos/unslop-the-ui.md). The word rows were built on 2026-12-04 by [brief 09](../briefs/done/09-fewer-words-on-every-screen.md): 65 of 77 applied, 12 gone with the cuts; owner calls 2, 6(a) and 9 built, 4 reversed by the owner's ask, the rest kept as recommended. Quoted strings are
 copied from the source as of 2026-12-01, so they keep its curly apostrophes and entities.
 
 ## Summary

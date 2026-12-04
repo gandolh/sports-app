@@ -2,7 +2,7 @@
 
 After this, the five rungs each ladder starts on are shown as a drawn, looping movement by sprite-gen with a floor drawn by anidoodle, the tempo of each rung still sets how fast it moves, and every other rung still shows today's rigged figure until its batch lands.
 
-**Depends on:** nothing in the repo. The owner's steps below come first. [Brief 09](09-fewer-words-on-every-screen.md) does not touch these files.
+**Depends on:** nothing in the repo. The owner's steps below come first. [Brief 09](../done/09-fewer-words-on-every-screen.md) does not touch these files.
 
 **Builder:** Opus. A new component, a data-driven clock, a packing script and the first look of the art.
 
@@ -96,7 +96,7 @@ Note how long each part takes you; the outcome records it.
 ## Files you must NOT touch
 
 - `client/src/domain/` (the rungs, ladders and timeline inputs), `client/src/ui/figures/` except as `ExerciseFigure.tsx` reads it
-- the Today and Player layouts, [brief 09](09-fewer-words-on-every-screen.md) and [brief 10](10-fewer-elements-on-the-main-screens.md)'s files except `ExerciseRow.tsx` and `Player.tsx` if a box size must change
+- the Today and Player layouts, [brief 09](../done/09-fewer-words-on-every-screen.md) and [brief 10](10-fewer-elements-on-the-main-screens.md)'s files except `ExerciseRow.tsx` and `Player.tsx` if a box size must change
 - the anidoodle clone and the sprite-gen install (read only)
 
 ## Steps

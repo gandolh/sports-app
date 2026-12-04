@@ -1,6 +1,6 @@
 ---
 summary: Dated snapshot (2026-11-13) of sports-app, per area. The Up first redesign (2026-11-13: new tokens, a top bar from 840 px, the first exercise open on Today, Playwright checks). The fixed schedule (v2, 2026-07-29), the category-standard rebuild with logging and the token system (2026-09-04), the rigged figures (2026-10-02), the in-between rungs (2026-10-07), local accounts with Ward as a second way in (2026-10-13), the docs site on Docusaurus and the sign-in fixes (2026-10-19 to 2026-10-28); 1,252 client and server tests plus the Playwright specs; what is still open and left for the owner; what is deliberately out.
-updated: 2026-11-13
+updated: 2026-12-04
 ---
 
 # Status — 2026-11-13
@@ -49,12 +49,13 @@ screen on the new tokens, and Playwright 1.63.0 with the Floor specs in `client/
   that was asked for; ward-auth 1.1.0 with rename off (2026-11-19: link and unlink ask for the password)
   ([decisions-identity.md](decisions-identity.md)).
 - **Docs** (2026-10-19). The docs site at `/sports-app/docs` on Docusaurus.
-- **Copy** (2026-10-19). The Account page's total-work note says logged sets
-  are not counted.
+- **Copy** (2026-12-04). Brief 09 cut the explaining text on every screen (Today, Plan, Progress, Reference, Account, the
+  settings blocks, the Player), rewrote the em dashes, renamed Log out to Sign out and dropped `--ease-spring`. The postural and
+  cardio notes stay. Ready for deploy.
 
 ## Open
 
-- **AI tells in the UI** (2026-12-01, research only). [ai-tells.md](ai-tells.md): the em dash is the one real tell (77 Change rows, mostly in the exercise cues), plus 10 owner calls; the look is nearly clean. The Change rows wait in [the todo](../todos/unslop-the-ui.md) for the owner's go.
+- **AI tells in the UI** (2026-12-01 research, words built 2026-12-04). [ai-tells.md](ai-tells.md): the word rows are done by brief 09; the look row (two links styled unlike the secondary button) waits in [the todo](../todos/unslop-the-ui.md).
 - **Watch the figures move on a phone.** The rigged morph was checked as frozen
   frames in headless Chrome, not watched live. Easing the turnaround waits on
   that look.

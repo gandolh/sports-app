@@ -10,7 +10,7 @@ After this, the screens say what a heading, a label or a control already says on
 
 ## Context
 
-On 2026-12-02 the owner wrote: "On the sports app reduce the narative text. Make it more minimalist and simple." This brief is the words half; [brief 10](10-fewer-elements-on-the-main-screens.md) is the elements half.
+On 2026-12-02 the owner wrote: "On the sports app reduce the narative text. Make it more minimalist and simple." This brief is the words half; [brief 10](../todo/10-fewer-elements-on-the-main-screens.md) is the elements half.
 
 [Brief 08](../done/08-find-the-ai-tells-in-the-ui-text.md) found 77 Change rows (76 em dashes, almost all in the exercise cues in [ladders.ts](../../../client/src/domain/ladders.ts)) and ten owner calls, and left them in [the todo](../../todos/unslop-the-ui.md) and [ai-tells.md](../../wiki/ai-tells.md) to wait for the owner's go. The 2026-12-02 ask is that go for the word rows. This brief promotes the todo.
 
@@ -59,7 +59,7 @@ All settled. None of them is open.
 
 - `client/src/domain/library.ts` (generated), the schedule, the progression engine, anything under `server/` or `shared/`
 - `client/src/ui/figures/`, `ExerciseFigure.tsx` (the art briefs own them)
-- the layout of any screen: this brief deletes and shortens text and changes no structure, which is [brief 10](10-fewer-elements-on-the-main-screens.md)
+- the layout of any screen: this brief deletes and shortens text and changes no structure, which is [brief 10](../todo/10-fewer-elements-on-the-main-screens.md)
 
 ## Steps
 
@@ -88,3 +88,16 @@ After the build, from the vps-deploy checkout: `node cli.ts sports-app deploy` (
 ## Owner decisions
 
 Asked 2026-12-02 (owner): "On the sports app reduce the narative text. Make it more minimalist and simple." The owner decided to cut the narrative and take the unslop rows as a go. The controller decided which notes stay (the postural and cardio notes), the new short wording, and brief 08's other owner calls as listed under Decisions.
+
+## Outcome (2026-12-04)
+
+Built in two commits (`9c7a81e` dash rows, `b840675` cuts and the rest); `npm run check` exit 0 (1256 tests).
+
+- **Owner decisions.** Asked 2026-12-02 (owner): reduce the narrative text. Answered 2026-12-04 (owner): "Build as written". Brief 08's six reserved calls stand as the brief took them, as controller's calls the owner may overrule: keep curly apostrophes, keep the dash as an empty cell, keep filler words in cues, keep the reference's own text, keep the storage wording, keep colon lead-ins.
+- **Dash rows.** 77 word rows: 65 applied, 12 fell away with the cuts (marked "gone with the cut" in the todo). The todo was already `promoted`; its link now points here. The two look rows are not part of this brief.
+- **Cuts.** Today: the help line is `sr-only` (still the target of `aria-describedby`, rendered once after the title), the "Tap a row" tip, the two Existing-history paragraphs shortened to one sentence each, the Read-only screen cut to the title, the banner and one line linking Account. Plan: the missed-day note (`missedDayNote`) and the Coming-up paragraph. Progress: the chart note became "Planned target by session." and the empty Milestones text "None yet." Reference: note, subtitle, and the no-match tail. Account: Reference blurb (and its wrong "325"), totals paragraph, Milestones text, the Recovery paragraphs (one sentence each). Backup and Sign-in blocks: shortest line that keeps the fact. Player: the three lines.
+- **Names.** `Sign out`, `Signing out…`, `Not signed out`, `Sign out of Ward too`, heading `Sign out`; the dots' label says "N of M sets done"; `--ease-spring` deleted and the dots use `--ease-out`.
+- **Postural note** removed from the expanded Today row (`ExerciseRow.tsx`, and the now-unused `inset` option of `HonestNote`); it stays on Plan and in the Player. The cardio dose note stays.
+- **Deviations.** `ExerciseRow.tsx` is outside the OWN list; the brief's own decision (postural note leaves the Today row) needed it. `ladders.test.ts` asserted `20–45%`; it now asserts `20 to 45%` (the todo said no test touched it). The "Session" paragraph under Sign out, the "Link a Ward account" lead sentence and the "set one to keep signing in" sentence were cut as explanatory. `useTall` in `useMedia.ts` has no caller left. A comment in `store.ts:45` still has an em dash (not a screen string, left).
+- **Shots.** Before and after, five screens, 1280x800 light and 390x844 dark, kept in the run's scratch folder (not committed).
+- **Owner steps.** From the vps-deploy checkout: `node cli.ts sports-app deploy`. Then look at Today, Plan and the Player on an Android phone.

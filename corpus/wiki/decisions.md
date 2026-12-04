@@ -201,4 +201,4 @@ Two findings from the losing directions became questions 8 and 9, since answered
 
 The repository became **AGPL v3.0** on 2026-09-06 when the exercise reference was
 imported. That decision, its cost and the clean way out are in
-[licensing.md](licensing.md).
+[licensing.md](licensing.md). **Narrative text cut (2026-12-02, built 2026-12-04).** The owner's ask to cut the narrative overrides the honest-note rulings for the notes that were cut (missed day on Plan, chart on Progress, "what this list is not") and brief 08's owner call 4. The postural note (Plan, Player) and the cardio dose note stay. Cues and ladder facts are word for word. [Brief 09](../briefs/done/09-fewer-words-on-every-screen.md).
