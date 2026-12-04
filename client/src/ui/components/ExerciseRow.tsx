@@ -2,7 +2,6 @@ import type { PrescribedItem } from "../../domain/schedule.ts";
 import { LADDERS } from "../../domain/ladders.ts";
 import { ExerciseFigure } from "../ExerciseFigure.tsx";
 import { SafetyCue } from "./Cues.tsx";
-import { PosturalNote } from "./HonestNote.tsx";
 import { ChevronIcon, PatternIcon } from "./icons.tsx";
 import { itemName, rungSummary, targetLabel, targetText } from "./format.ts";
 import { useWide } from "./useMedia.ts";
@@ -107,7 +106,6 @@ export function UpFirst({ item }: { readonly item: PrescribedItem }) {
 export function ThenRow({ item }: { readonly item: PrescribedItem }) {
   const wide = useWide();
   const cardio = item.type === "cardio";
-  const postural = item.type === "exercise" && item.ladderKind === "postural";
   const { safety, steps } = wordsOf(item);
   return (
     <li className="border-t border-line first:border-t-0">
@@ -158,7 +156,6 @@ export function ThenRow({ item }: { readonly item: PrescribedItem }) {
           {cardio ? <p className="mt-3 text-meta text-tx2">{item.protocol.movements.join("  ·  ")}</p> : null}
         </div>
       </details>
-      {postural ? <PosturalNote inset /> : null}
     </li>
   );
 }

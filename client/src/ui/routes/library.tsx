@@ -3,7 +3,6 @@ import { Link, createRoute } from "@tanstack/react-router";
 import { rootRoute } from "./__root.tsx";
 import { toLogin } from "./next.ts";
 import { Eyebrow, Shell, ShellBody, ShellRail, ShellTitle } from "../components/Shell.tsx";
-import { HonestNote } from "../components/HonestNote.tsx";
 
 const LibraryList = lazy(async () => {
   const { LIBRARY } = await import("../../domain/library.ts");
@@ -33,11 +32,7 @@ function LibraryRoute() {
         Reference
       </ShellRail>
       <ShellBody narrow>
-        <ShellTitle title="Exercise reference" subtitle="Bodyweight movements, for looking things up" />
-        <HonestNote label="What this list is not">
-          A reference, not a plan. Nothing here is scheduled, and opening this page changes nothing about what you are
-          asked to do next — the programme is still the five ladders, on the same fixed clock.
-        </HonestNote>
+        <ShellTitle title="Exercise reference" />
 
         <Suspense
           fallback={
@@ -103,10 +98,7 @@ function List({ exercises }: { readonly exercises: readonly Entry[] }) {
       </p>
 
       {matches.length === 0 ? (
-        <p className="mt-[var(--sp-5)] text-body text-tx2">
-          Nothing matches “{deferred.trim()}”. This reference is bodyweight only, so anything needing a bar, a bench or
-          a machine is deliberately absent.
-        </p>
+        <p className="mt-[var(--sp-5)] text-body text-tx2">Nothing matches “{deferred.trim()}”.</p>
       ) : (
         <ul className="mt-[var(--sp-3)] grid gap-[var(--sp-2)]">
           {matches.map((exercise) => (

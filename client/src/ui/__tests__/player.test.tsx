@@ -183,10 +183,10 @@ describe("POSTURAL_NOTICE", () => {
     expect(document.body.textContent).toContain(POSTURAL_NOTICE);
   });
 
-  it("appears verbatim on the home screen, where the pull exercise is listed", async () => {
+  it("is left off the home screen's expanded rows", async () => {
     seedUser(docWith());
     await renderApp("/");
-    expect(document.body.textContent).toContain(POSTURAL_NOTICE);
+    expect(document.body.textContent).not.toContain(POSTURAL_NOTICE);
   });
 
   it("is a warning that never turns red and never offers to go away", async () => {
@@ -334,7 +334,7 @@ describe("logging is offered and never demanded", () => {
     seedUser(withCyclePosition(docWith(), 2));
     await renderApp(`/?v=medium&i=0&d=0`);
     expect(screen.queryByRole("button", { name: /^Log/ })).toBeNull();
-    expect(document.body.textContent).toContain("There is nothing to log.");
+    expect(document.body.textContent).not.toContain("There is nothing to log.");
   });
 });
 
@@ -374,7 +374,7 @@ describe("the cardio slot", () => {
     await renderApp(`/?v=medium&i=0&d=0`);
 
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Cardio");
-    expect(screen.getByRole("img", { name: "0 of 5 rounds marked" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "0 of 5 rounds done" })).toBeTruthy();
     expect(screen.getByRole("timer", { name: "60 second hard round" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Start 60s" })).toBeTruthy();
     expectLive(nextButton());

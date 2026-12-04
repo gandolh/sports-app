@@ -225,7 +225,7 @@ describe("the sign-in loop", () => {
     seedUser(doc());
     await renderApp("/account", { signedInAs: null });
 
-    expect(await screen.findByText(/You are not signed in to the service/)).toBeTruthy();
+    expect(await screen.findByText(/Not signed in to the service/)).toBeTruthy();
     expect(localStorage.getItem(SESSION_KEY)).toBe(USERNAME);
   });
 
@@ -445,7 +445,7 @@ describe("/account sign-in settings", () => {
       ward: { enabled: false },
     });
 
-    await screen.findByRole("button", { name: "Log out" });
+    await screen.findByRole("button", { name: "Sign out" });
     expect(screen.queryByRole("button", { name: "Link Ward" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Unlink Ward" })).toBeNull();
   });
@@ -455,7 +455,7 @@ describe("/account sign-in settings", () => {
     const fake = installAuth({ signedInAs: { username: USERNAME } });
     const { router } = await renderApp("/account", fake);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Log out" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Sign out" }));
 
     await waitFor(() => expect(currentUrl(router)).toBe("/login"));
     expect(localStorage.getItem(SESSION_KEY)).toBeNull();
@@ -476,7 +476,7 @@ describe("/account sign-in settings", () => {
       ward: { enabled: true, linked: true },
     });
 
-    fireEvent.click(await screen.findByRole("button", { name: "Log out of Ward too" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Sign out of Ward too" }));
 
     await waitFor(() => expect(auth.navigations).toEqual(["https://ward.example/oidc/session/end"]));
     expect(localStorage.getItem(SESSION_KEY)).toBeNull();
@@ -485,7 +485,7 @@ describe("/account sign-in settings", () => {
   it("keeps the cached name when the service cannot be reached to log out", async () => {
     seedUser(doc());
     const { router, auth } = await renderApp("/account", { signedInAs: { username: USERNAME } });
-    const button = await screen.findByRole("button", { name: "Log out" });
+    const button = await screen.findByRole("button", { name: "Sign out" });
 
     auth.setDown(true);
     fireEvent.click(button);

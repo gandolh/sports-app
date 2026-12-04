@@ -20,7 +20,7 @@ import { StreakPill } from "../components/StreakPill.tsx";
 import { TabBar } from "../components/TabBar.tsx";
 import { Eyebrow, Shell, ShellBody, ShellFooter, ShellRail, ShellTitle } from "../components/Shell.tsx";
 import { currentStreak, heatmap, sessionsByDay, weekGrid, weekProgress } from "../components/history.ts";
-import { useTall, useWide } from "../components/useMedia.ts";
+import { useWide } from "../components/useMedia.ts";
 import { formatLongDate, groupDigits, sessionSummary } from "../components/format.ts";
 
 export interface PlayerSearch {
@@ -148,11 +148,10 @@ function Home({ doc, readOnly }: { readonly doc: StateDoc; readonly readOnly: st
 
   const percent = Math.round(stats.week.fraction * 100);
   const wide = useWide();
-  const tall = useTall();
   const [first, ...rest] = prescription.items;
 
   const help = (
-    <p id={HELP_ID} className="text-meta leading-[1.4] text-tx2">
+    <p id={HELP_ID} className="sr-only">
       Easier and harder shift today&rsquo;s numbers by two reps or five seconds. Neither changes what comes next.
     </p>
   );
@@ -188,6 +187,7 @@ function Home({ doc, readOnly }: { readonly doc: StateDoc; readonly readOnly: st
           title={`${prescription.label} day`}
           subtitle={sessionSummary(prescription, doc.history.length + 1)}
         />
+        {help}
         {readOnly === null ? null : <AlertBanner label="Read-only" text={readOnly} />}
 
         <div className="grid gap-[var(--sp-3)] min-[840px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[840px]:items-start min-[840px]:gap-[var(--sp-4)]">
@@ -203,9 +203,6 @@ function Home({ doc, readOnly }: { readonly doc: StateDoc; readonly readOnly: st
                   <h2 id="then" className="text-h leading-[1.27] font-bold">
                     Then
                   </h2>
-                  {wide ? null : (
-                    <span className="text-label leading-4 font-semibold text-tx2">Tap a row for how to do it</span>
-                  )}
                 </div>
                 <ul>
                   {rest.map((item, index) => (
@@ -214,15 +211,12 @@ function Home({ doc, readOnly }: { readonly doc: StateDoc; readonly readOnly: st
                 </ul>
               </section>
             )}
-
-            {wide || tall ? null : <div className="px-[var(--sp-1)]">{help}</div>}
           </div>
 
           <div className="grid gap-[var(--sp-3)] min-[840px]:sticky min-[840px]:top-[var(--sp-4)] min-[840px]:gap-[var(--sp-4)]">
             {wide ? (
               <section aria-label="Start" className="rounded-lg border border-line bg-s1 px-6 pt-5 pb-6 shadow-1">
-                {help}
-                <div className="mt-[var(--sp-3)] grid grid-cols-2 gap-[var(--sp-2)]">
+                <div className="grid grid-cols-2 gap-[var(--sp-2)]">
                   {easier}
                   {harder}
                 </div>
@@ -274,7 +268,6 @@ function Home({ doc, readOnly }: { readonly doc: StateDoc; readonly readOnly: st
 
       {wide ? null : (
         <ShellFooter>
-          {tall ? <div className="text-label leading-[1.3]">{help}</div> : null}
           <div className="grid grid-cols-[76px_76px_minmax(0,1fr)] items-center gap-[var(--sp-2)] max-[370px]:grid-cols-[68px_68px_minmax(0,1fr)]">
             {easier}
             {harder}
@@ -337,12 +330,11 @@ function LegacyPrompt({ username, legacy }: { readonly username: string; readonl
       <ShellBody narrow>
         <ShellTitle title="There is already a training history on this browser." size="movement" />
         <p className="mt-[var(--sp-3)] text-body text-tx2">
-          It was saved before this app had accounts, so no owner is recorded in it —{" "}
-          {sessions === 1 ? "1 session" : `${sessions} sessions`}. Nothing has been written yet.
+          This browser holds a training history saved before accounts:{" "}
+          {sessions === 1 ? "1 session" : `${sessions} sessions`}.
         </p>
         <p className="mt-[var(--sp-3)] text-body text-tx2">
-          If you recorded it, keep it and it becomes {username}&rsquo;s. If this browser is shared, start fresh: the old
-          file stays exactly where it is either way.
+          Keep it to make it {username}&rsquo;s, or start fresh. Either way the old file stays where it is.
         </p>
         {adopt.error === null ? null : <AlertBanner label="Not saved" text={adopt.error.message} />}
       </ShellBody>
@@ -365,15 +357,10 @@ function Unreadable({ message }: { readonly message: string }) {
         <ShellTitle title="The saved training history could not be read." size="movement" />
         <AlertBanner label="Nothing was changed" text={message} />
         <p className="mt-[var(--sp-3)] text-body text-tx2">
-          The stored text is untouched and is usually repairable by hand — it is plain JSON in this browser&rsquo;s
-          local storage. Training is blocked rather than started from zero, because starting from zero here would look
-          exactly like months of work having never happened.
-        </p>
-        <p className="mt-[var(--sp-3)] text-body text-tx2">
           <Link to="/account" className="text-accent underline">
             Account
           </Link>{" "}
-          has the file to download, and the way to replace it if you decide it is not worth repairing.
+          has the file to download.
         </p>
       </ShellBody>
       <TabBar active="today" />

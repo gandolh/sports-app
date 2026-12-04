@@ -45,7 +45,7 @@ function describeStatus(status: SyncStatus): {
     case "remote-empty":
       return {
         label: "Reached, and empty",
-        text: "The service answered and has nothing stored for this account yet. Backing up now is safe — there is nothing there to lose.",
+        text: "The service answered and has nothing stored for this account yet. Backing up now is safe. There is nothing there to lose.",
         canBackUp: true,
       };
     case "adopt-remote":
@@ -74,7 +74,7 @@ function describeStatus(status: SyncStatus): {
           `${sessionWord(status.localSessions)}, so training happened somewhere else. ` +
           `Nothing was changed and nothing will be: uploading would bury those sessions ` +
           `and downloading would discard these. Train on one device, or merge the two ` +
-          `documents by hand — both are plain JSON.`,
+          `documents by hand. Both are plain JSON.`,
         canBackUp: false,
       };
   }
@@ -139,8 +139,8 @@ export function SyncSettings({ doc, username }: { readonly doc: StateDoc; readon
     <form onSubmit={(event) => void handleSubmit(submit)(event)} noValidate>
       <SectionHeading>Backup</SectionHeading>
       <p className="text-body text-tx2">
-        Training history is saved on this device first and always. If a state service is running, each finished session
-        is also uploaded to it — the app never waits for that, and a failed upload never blocks a session.
+        Saved on this device first. If a state service is running, finished sessions upload to it, and a failed upload
+        never blocks a session.
       </p>
 
       <div className="mt-[var(--sp-3)] flex flex-col gap-[var(--sp-3)]">
@@ -156,8 +156,7 @@ export function SyncSettings({ doc, username }: { readonly doc: StateDoc; readon
           />
           <FieldDescription>
             Something like <span className="font-mono text-tx2">http://192.168.1.20:8787</span>. Leave it empty to use
-            this app&rsquo;s own origin, under the same path you sign in through, which is what a co-hosted service and
-            the dev proxy both want.
+            this app&rsquo;s own origin.
           </FieldDescription>
           {errors.baseUrl === undefined ? null : <FieldError match>{errors.baseUrl.message}</FieldError>}
         </FieldRoot>

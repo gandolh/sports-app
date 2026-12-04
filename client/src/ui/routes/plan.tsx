@@ -7,7 +7,7 @@ import { rootRoute } from "./__root.tsx";
 import { toLogin } from "./next.ts";
 import { useDocument } from "../document.ts";
 import { AlertBanner } from "../components/AlertBanner.tsx";
-import { HonestNote, PosturalNote } from "../components/HonestNote.tsx";
+import { PosturalNote } from "../components/HonestNote.tsx";
 import { TabBar } from "../components/TabBar.tsx";
 import { Eyebrow, SectionHeading, Shell, ShellBody, ShellRail, ShellTitle } from "../components/Shell.tsx";
 import { dayKey, sessionsByDay } from "../components/history.ts";
@@ -130,23 +130,6 @@ function CalendarGrid({ cells }: { readonly cells: readonly (CalendarDay | null)
   );
 }
 
-function mostRecentMissedDay(cells: readonly (CalendarDay | null)[]): CalendarDay | null {
-  for (let index = cells.length - 1; index >= 0; index -= 1) {
-    const cell = cells[index];
-    if (cell !== undefined && cell !== null && cell.state === "missed") return cell;
-  }
-  return null;
-}
-
-function missedDayNote(missed: CalendarDay | null): string {
-  const who = missed === null ? "a missed day" : formatLongDate(missed.date).split(",")[0];
-  return (
-    `Nothing. The rotation moves when you train, not when the calendar does — ` +
-    `${who} is marked because you asked to see it, and the next session is still ` +
-    `the next session.`
-  );
-}
-
 export const planRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/plan",
@@ -170,7 +153,6 @@ function PlanRoute() {
   }, [doc, now]);
 
   const sessions = useMemo(() => (doc === null ? [] : projectSessions(doc)), [doc]);
-  const missedDay = useMemo(() => mostRecentMissedDay(cells), [cells]);
 
   if (doc === null) {
     return (
@@ -199,13 +181,8 @@ function PlanRoute() {
         <div className="mt-[var(--sp-2)] rounded-lg border border-line bg-s1 p-[var(--sp-3)] shadow-1">
           <CalendarGrid cells={cells} />
         </div>
-        <HonestNote label="What a missed day costs">{missedDayNote(missedDay)}</HonestNote>
 
         <SectionHeading>Coming up</SectionHeading>
-        <p className="text-meta text-tx2">
-          Sessions, not days. The rotation moves when you train, so a week away changes nothing here — you come back to
-          exactly this.
-        </p>
 
         <ol>
           {sessions.map((prescription, offset) => (

@@ -9,7 +9,6 @@ import { rootRoute } from "./__root.tsx";
 import { toLogin } from "./next.ts";
 import { useDocument } from "../document.ts";
 import { AlertBanner } from "../components/AlertBanner.tsx";
-import { HonestNote } from "../components/HonestNote.tsx";
 import { StatTiles } from "../components/StatTiles.tsx";
 import { StreakPill } from "../components/StreakPill.tsx";
 import { TabBar } from "../components/TabBar.tsx";
@@ -87,6 +86,7 @@ function PushChart({ chart }: { readonly chart: PushChart }) {
           rung {currentRung + 1} of {PUSH_RUNG_COUNT}
         </span>
       </div>
+      <p className="mb-[var(--sp-2)] text-meta text-tx2">Planned target by session.</p>
 
       <div
         role="img"
@@ -257,11 +257,6 @@ function ProgressBody({ doc }: { readonly doc: StateDoc }) {
       </div>
 
       <div className="grid gap-[var(--sp-3)] min-[840px]:gap-[var(--sp-4)]">
-        <HonestNote flush label="What this chart plots">
-          The schedule, not your capability. The app prescribes on a fixed six-week clock and never adapts to what you
-          log — this line was knowable on day one.
-        </HonestNote>
-
         <section
           aria-labelledby="milestones"
           className="rounded-lg border border-line bg-s1 p-[var(--sp-4)] shadow-1 min-[840px]:px-6 min-[840px]:pt-5 min-[840px]:pb-6"
@@ -270,10 +265,7 @@ function ProgressBody({ doc }: { readonly doc: StateDoc }) {
             Milestones
           </h2>
           {milestones.length === 0 ? (
-            <p className="mt-[var(--sp-3)] text-body text-tx2">
-              Nothing yet — the first one lands the first time a ladder moves up a rung, about six weeks in. Start a
-              session from Today.
-            </p>
+            <p className="mt-[var(--sp-3)] text-body text-tx2">None yet.</p>
           ) : (
             <ol>
               {milestones.map((milestone, index) => (

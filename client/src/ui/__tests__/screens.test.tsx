@@ -61,13 +61,13 @@ describe("/ — Today", () => {
     expect(screen.getByText(/reps prescribed and completed, all time\.$/)).toBeTruthy();
   });
 
-  it("lists today’s exercises with the target as prose, and the postural notice verbatim", async () => {
+  it("lists today’s exercises with the target as prose, and leaves the postural notice to Plan", async () => {
     seedUser(emptyDoc(USERNAME));
     await renderApp("/");
 
     expect(screen.getByText("3 sets of 5 reps")).toBeTruthy();
     expect(screen.getByText("2 sets of a 20 second hold")).toBeTruthy();
-    expect(document.body.textContent).toContain(POSTURAL_NOTICE);
+    expect(document.body.textContent).not.toContain(POSTURAL_NOTICE);
   });
 
   it("starts a medium session from the one primary, and easier and harder are one tap each", async () => {
@@ -230,13 +230,13 @@ describe("/plan", () => {
     expect(localStorage.getItem(STORAGE_KEYS.live(USERNAME))).toBe(before);
   });
 
-  it("carries the honest note about what a missed day costs", async () => {
+  it("lists the five ladders' postural note and has no missed-day note", async () => {
     seedUser(emptyDoc(USERNAME));
     await renderApp("/plan");
 
-    expect(document.body.textContent).toContain("The rotation moves when you train, not when the calendar does");
-    expect(document.body.textContent).toContain("is marked because you asked to see it");
-    expect(document.body.textContent).toContain("the next session is still the next session");
+    expect(document.body.textContent).toContain(POSTURAL_NOTICE);
+    expect(document.body.textContent).not.toContain("What a missed day costs");
+    expect(document.body.textContent).not.toContain("Sessions, not days");
   });
 });
 
@@ -260,14 +260,12 @@ describe("/progress", () => {
     expect(screen.getByText(/^\d+ ladders reached their top rung\.$/)).toBeTruthy();
   });
 
-  it("carries the honest note that the chart is the schedule, not a measurement", async () => {
+  it("captions the chart in one line", async () => {
     seedUser(trained(20));
     await renderApp("/progress");
 
-    expect(document.body.textContent).toContain(
-      "The app prescribes on a fixed six-week clock and never adapts to what you log",
-    );
-    expect(document.body.textContent).toContain("this line was knowable on day one");
+    expect(document.body.textContent).toContain("Planned target by session.");
+    expect(document.body.textContent).not.toContain("What this chart plots");
   });
 
   it("lists milestones newest first, keyed by session number", async () => {
@@ -283,10 +281,10 @@ describe("/progress", () => {
     }
   });
 
-  it("teaches the empty state rather than showing an empty list", async () => {
+  it("says so briefly rather than showing an empty list", async () => {
     seedUser(emptyDoc(USERNAME));
     await renderApp("/progress");
-    expect(document.body.textContent).toContain("Nothing yet");
+    expect(document.body.textContent).toContain("None yet.");
     expect(document.querySelectorAll('[data-testid="milestone"]')).toHaveLength(0);
   });
 
@@ -406,7 +404,7 @@ describe("/account", () => {
     expect(screen.getByText("sessions completed")).toBeTruthy();
     expect(screen.getByText("Total work ever")).toBeTruthy();
     expect(screen.getByText("Time held")).toBeTruthy();
-    expect(screen.getByText(/Sets you log are not counted here/)).toBeTruthy();
+    expect(screen.queryByText(/Sets you log are not counted here/)).toBeNull();
     expect(screen.getByText("Posture (pull)")).toBeTruthy();
   });
 
@@ -430,10 +428,10 @@ describe("/account", () => {
     }
   });
 
-  it("teaches the empty state rather than showing an empty list", async () => {
+  it("says so briefly rather than showing an empty list", async () => {
     seedUser(emptyDoc(USERNAME));
     await renderApp("/account");
-    expect(document.body.textContent).toContain("Nothing yet");
+    expect(document.body.textContent).toContain("None yet.");
     expect(document.querySelectorAll('[data-testid="milestone"]')).toHaveLength(0);
   });
 
@@ -444,7 +442,7 @@ describe("/account", () => {
 
     expect(screen.getByText("Ladders finished")).toBeTruthy();
     const text = document.body.textContent ?? "";
-    expect(text).toContain("Push has reached the top of its ladder — Archer push-up.");
+    expect(text).toContain("Push has reached the top of its ladder: Archer push-up.");
     expect(text).toContain("the target now cycles between 5 and 12 reps and keeps cycling");
     expect(text).toContain("reaching it is a finish");
   });
@@ -454,7 +452,7 @@ describe("/account", () => {
     const stored = localStorage.getItem(STORAGE_KEYS.live(USERNAME));
     const { router, auth } = await renderApp("/account", { signedInAs: { username: USERNAME } });
 
-    fireEvent.click(await screen.findByRole("button", { name: "Log out" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Sign out" }));
 
     await waitFor(() => expect(currentUrl(router)).toBe("/login"));
     expect(auth.calls).toContain("POST /logout");
@@ -493,10 +491,11 @@ describe("/library", () => {
     expect(new Set(listed).size).toBe(listed.length);
   });
 
-  it("says plainly that nothing in it is scheduled", async () => {
+  it("carries no note, only the search and the list", async () => {
     seedUser(trained(2));
     await renderApp("/library");
-    expect(screen.getByTestId("honest-note").textContent).toMatch(/A reference, not a plan/);
+    expect(screen.queryByTestId("honest-note")).toBeNull();
+    expect(document.body.textContent).not.toContain("A reference, not a plan");
   });
 
   it("is not a tab bar destination", async () => {
@@ -505,7 +504,7 @@ describe("/library", () => {
 
     const bar = screen.getByRole("navigation", { name: "Sections" });
     expect(bar.textContent).not.toMatch(/reference|library/i);
-    expect(screen.getByRole("link", { name: "Open the reference" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Exercise reference" })).toBeTruthy();
   });
 });
 

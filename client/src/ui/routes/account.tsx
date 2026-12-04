@@ -55,16 +55,12 @@ function AccountRoute() {
         {snapshot.doc === null ? null : <SyncSettings doc={snapshot.doc} username={username} />}
 
         <SectionHeading>Reference</SectionHeading>
-        <p className="text-body text-tx2">
-          A bodyweight exercise reference — 325 movements with instructions, for looking something up. Nothing in it is
-          scheduled, and reading it changes nothing about what you are asked to do next.
-        </p>
         <div className="mt-[var(--sp-2)]">
           <Link
             to="/library"
             className="inline-flex min-h-[var(--tap-row)] items-center rounded border border-edge px-[var(--sp-4)] text-btn font-semibold text-tx"
           >
-            Open the reference
+            Exercise reference
           </Link>
         </div>
 
@@ -103,10 +99,6 @@ function AccountBody({ doc }: { readonly doc: StateDoc }) {
           <Row key={pattern} label={PATTERN_LABEL[pattern]} value={patternTotal(work.perPattern[pattern], pattern)} />
         ))}
       </TotalsCard>
-      <p className="mt-[var(--sp-2)] text-meta text-tx2">
-        This is work the schedule asked for, added up. Sets you log are not counted here, so a session you didn&rsquo;t
-        log adds the same as one you did. The player shows what you logged the next time you do that exercise.
-      </p>
 
       {ceilings.length === 0 ? null : (
         <>
@@ -121,10 +113,7 @@ function AccountBody({ doc }: { readonly doc: StateDoc }) {
 
       <SectionHeading>Milestones</SectionHeading>
       {milestones.length === 0 ? (
-        <p className="text-body text-tx2">
-          Nothing yet — the first one lands the first time a ladder moves up a rung, about six weeks in. Start a session
-          from the home screen.
-        </p>
+        <p className="text-body text-tx2">None yet.</p>
       ) : (
         <ol>
           {milestones.map((milestone, index) => (
@@ -217,9 +206,7 @@ function Recovery({ username, rawText }: { readonly username: string; readonly r
     <>
       <SectionHeading>Recovery</SectionHeading>
       <p className="text-body text-tx2">
-        Nothing has been written and nothing will be until you say so. Take a copy of the file first: it is plain JSON,
-        the problem is often one character, and a text editor is a better repair tool than anything this app could
-        offer.
+        Take a copy of the file first: it is plain JSON, and the problem is often one character.
       </p>
 
       <div className="mt-[var(--sp-2)]">
@@ -235,8 +222,8 @@ function Recovery({ username, rawText }: { readonly username: string; readonly r
       </div>
 
       <p className="mt-[var(--sp-2)] text-meta text-tx2">
-        Replacing it starts every ladder at the bottom rung and every counter at zero. The downloaded copy is then the
-        only one that exists.
+        Replacing it starts every ladder at the bottom rung and every counter at zero, and the downloaded copy is then
+        the only one.
       </p>
 
       {startFresh.error === null ? null : <AlertBanner label="Not replaced" text={startFresh.error.message} />}
@@ -278,7 +265,7 @@ function ceilingSentence(pattern: Pattern): string {
   const range = rangeAt(pattern, top);
   const unit = LADDERS[pattern].unit === "reps" ? "reps" : "seconds";
   return (
-    `${PATTERN_LABEL[pattern]} has reached the top of its ladder — ${rung.name}. ` +
+    `${PATTERN_LABEL[pattern]} has reached the top of its ladder: ${rung.name}. ` +
     `There is no rung above it, so the target now cycles between ${range.min} and ` +
     `${range.max} ${unit} and keeps cycling. That is the ceiling of what floor-only ` +
     `training offers, and reaching it is a finish.`

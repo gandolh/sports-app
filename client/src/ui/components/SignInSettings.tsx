@@ -52,7 +52,7 @@ export function SignInSettings() {
       {session.status === "signed_out" ? (
         <>
           <p className="text-body text-tx2">
-            You are not signed in to the service, so nothing is backed up or synced. Training still works.
+            Not signed in to the service, so nothing is backed up or synced.
             {session.reason === undefined ? "" : ` ${describeAuthIssue({ code: session.reason })}`}
           </p>
           <div className="mt-[var(--sp-2)]">
@@ -82,21 +82,17 @@ export function SignInSettings() {
 
           <PasswordSection hasPassword={session.user.hasPassword} />
 
-          {logout.error === null ? null : <AlertBanner label="Not logged out" text={describeAuthIssue(logout.error)} />}
+          {logout.error === null ? null : <AlertBanner label="Not signed out" text={describeAuthIssue(logout.error)} />}
           {wardOut.error === null ? null : (
-            <AlertBanner label="Not logged out" text={describeAuthIssue(wardOut.error)} />
+            <AlertBanner label="Not signed out" text={describeAuthIssue(wardOut.error)} />
           )}
-          <SectionHeading>Session</SectionHeading>
-          <p className="text-body text-tx2">
-            Logging out ends your session on the service and forgets which account this browser is showing. Every
-            training history stays exactly where it is.
-          </p>
+          <SectionHeading>Sign out</SectionHeading>
           <div className="mt-[var(--sp-2)] flex items-center gap-[var(--sp-2)]">
             <SecondaryButton onClick={() => void logOut()}>
-              {logout.pending ? "Logging out…" : "Log out"}
+              {logout.pending ? "Signing out…" : "Sign out"}
             </SecondaryButton>
             {session.session.origin === "ward" ? (
-              <QuietButton onClick={() => void logOutOfWard()}>Log out of Ward too</QuietButton>
+              <QuietButton onClick={() => void logOutOfWard()}>Sign out of Ward too</QuietButton>
             ) : null}
           </div>
         </>
@@ -127,13 +123,12 @@ function WardSection({ linked, hasPassword }: { readonly linked: boolean; readon
       </div>
       {linked ? (
         <p className="mt-[var(--sp-1)] text-body text-tx2">
-          A Ward account is linked, so you can sign in with it.
+          A Ward account is linked.
           {hasPassword ? "" : " You have no password here yet: set one below before you can unlink it."}
         </p>
       ) : (
         <p className="mt-[var(--sp-1)] text-body text-tx2">
-          Link a Ward account to sign in with it here. Type your password here first; Ward then asks for its own and
-          brings you back with the two joined. Nothing is matched by name.
+          Type your password here first; Ward then asks for its own and brings you back.
         </p>
       )}
       {needsPassword ? (
@@ -244,9 +239,7 @@ function SetFirstPassword() {
       <div className="mt-[var(--sp-4)]">
         <Eyebrow>Password</Eyebrow>
       </div>
-      <p className="mt-[var(--sp-1)] text-body text-tx2">
-        This account has no password, so Ward is the only way in. Set one to keep signing in while Ward is unreachable.
-      </p>
+      <p className="mt-[var(--sp-1)] text-body text-tx2">No password yet, so Ward is the only way in.</p>
       <div className="mt-[var(--sp-2)]">
         <PasswordField label="New password" value={next} onChange={setNext} autoComplete="new-password" />
       </div>

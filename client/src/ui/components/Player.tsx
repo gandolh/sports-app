@@ -226,9 +226,6 @@ function PlayerPage({
                   ? `Run ${secondsOnTheClock}s again`
                   : `Start ${secondsOnTheClock}s`}
             </SecondaryButton>
-            <p className="mt-[var(--sp-2)] text-center text-label text-tx2">
-              The countdown is a guide. Next is live whether or not you run it.
-            </p>
           </div>
         </>
       )}
@@ -246,18 +243,7 @@ function PlayerPage({
 
   const actions = (
     <>
-      {cardio ? (
-        <p className="text-center text-meta text-tx2">
-          Judged by your breathing, not by a count. There is nothing to log.
-        </p>
-      ) : (
-        <>
-          <p className="text-center text-meta text-tx2 max-[389px]:text-label">
-            Log the set, or just tap next — nothing here is required.
-          </p>
-          <LogControls target={item.targetValue} unit={item.unit} logged={loggedHere} onLog={setLog} />
-        </>
-      )}
+      {cardio ? null : <LogControls target={item.targetValue} unit={item.unit} logged={loggedHere} onLog={setLog} />}
       <PrimaryButton data-testid="next" onClick={next}>
         {finishing ? "Finish" : cardio ? "Next round" : "Next set"}
       </PrimaryButton>
