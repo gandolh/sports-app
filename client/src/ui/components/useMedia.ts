@@ -16,7 +16,3 @@ function useMedia(query: string): boolean {
 export function useWide(): boolean {
   return useMedia("(min-width: 840px)");
 }
-
-export function useTall(): boolean {
-  return useMedia("(min-height: 900px)");
-}
