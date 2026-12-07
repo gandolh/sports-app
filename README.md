@@ -3,10 +3,10 @@
 A zero-equipment calisthenics trainer for a returning beginner who trains at home, on the floor. It opens on today's session, already decided, and walks you through it one exercise per page.
 
 <p align="center">
-  <img src="docs/images/workout.gif" width="300" alt="A workout on a phone. The Push day screen lists a knee push-up, a front plank and a prone T raise. Tapping Start workout opens the knee push-up page with an animated figure and a target of 10 reps; the set is logged and Next set fills the first set dots. The front plank page follows, and its countdown ring runs down from 46 seconds.">
+  <img src="docs/images/workout.gif" width="300" alt="A workout on a phone. The Push day screen shows the knee push-up first, 3 sets of 10, with the front plank and prone T raise under Then. Tapping Start workout opens the knee push-up page with its figure, a target of 10 reps, last time 9 and what was logged before; Log 10 marks the set and Next set fills the first set dot. The front plank page follows, and its countdown ring runs down from 46 seconds.">
 </p>
 
-**Status:** Personal project, live at `/sports-app/`. You sign in once with an account on the service, or with Ward as an optional second way in. After that the app opens offline.
+**Status:** Personal project, live at `/sports-app/`. You sign in once with an account on the service, or with Ward as an optional second way in. After that the app opens offline. The "Up first" redesign of 2026-11-13 and the shorter screens of 2026-12-04 are built on `main` and wait for a deploy; the images show `main` on 2026-12-07.
 
 ## What it does
 
@@ -23,7 +23,7 @@ Hevy, Strong and Freeletics are built around logging and charts. This one makes 
 
 | This month and the next sessions | The push target across the ladder | 186 bodyweight exercises to look up |
 |---|---|---|
-| ![Plan screen: a month calendar with training days filled in, a note that a missed day costs nothing, and the next session, Push, with its targets](docs/images/plan.webp) | ![Progress screen: 27 sessions, 1 milestone, 0 ladders finished, and a chart of the push target rising rung by rung](docs/images/progress.webp) | ![Exercise reference: a search for "pushups" with the Pushups entry open, showing its muscles and four numbered steps](docs/images/exercise-reference.webp) |
+| ![Plan screen: This month, a calendar with training days filled in and today ringed, then Coming up: session 28, Push, with its three targets](docs/images/plan.webp) | ![Progress screen: 27 sessions, 0 ladders finished, a chart of the planned push target by session, rung 3 of 9, and the start of the milestones](docs/images/progress.webp) | ![Exercise reference: a search for "pushups" finds 2 of 186, with the Pushups entry open, showing its muscles and four numbered steps](docs/images/exercise-reference.webp) |
 
 The screens show a made-up account, `demo`, with 27 generated sessions. How each image was made: [docs/images/shots.md](docs/images/shots.md).
 
