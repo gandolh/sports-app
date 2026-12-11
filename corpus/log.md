@@ -1597,3 +1597,7 @@ Built. The explaining paragraphs and notes are cut from Today, Plan, Progress, R
 ## [2026-12-04] brief | Brief 10: Fewer elements on the main screens
 
 Built. The Reps ever tile (Today), the Milestones tile (Progress), the Milestones section (Account) and the Player's rung ticks and "ladder" label are gone; every card stays. See [briefs/done/10-fewer-elements-on-the-main-screens.md](briefs/done/10-fewer-elements-on-the-main-screens.md).
+
+## [2026-12-11] brief | Brief 15: Break the figures import loops
+
+Built. The motion timeline types moved to figures/types.ts, both import loops are gone and `no-circular` is an error again. See [briefs/done/15-break-the-figures-import-loops.md](briefs/done/15-break-the-figures-import-loops.md).

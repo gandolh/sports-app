@@ -51,3 +51,7 @@ All settled, none open. Controller's calls (2026-12-11):
 ## Owner steps
 
 None for a deploy: a type-only move ships the same client.
+
+## Outcome (2026-12-11)
+
+Built in one code commit; `npm run check` exit 0. `MotionSegmentPhase`, `MotionSegment` and `MotionTimeline` moved to `figures/types.ts`; the `primitives.tsx` loop ran through `rig.ts`, so it went with the first (no value import needed a third module). `figures/index.ts` exports the same names. `no-circular` is an error again and depcruise reports zero violations. The knip item stays open in the todo. No behaviour change, no walk.
