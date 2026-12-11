@@ -2,7 +2,7 @@ import { LADDERS } from "../../../domain/ladders.ts";
 import { PATTERNS } from "@sports-app/shared/types.ts";
 import type { Modifier } from "../../../domain/types.ts";
 import { BASE_PHASE_SECONDS, MOTION_SCALE, buildTimeline, motionClassNames, motionStyles } from "../motion.ts";
-import type { MotionTimeline } from "../motion.ts";
+import type { MotionTimeline } from "../types.ts";
 import { figures } from "../index.ts";
 import { PUSH_RIG } from "../Push.tsx";
 import { SQUAT_RIG } from "../Squat.tsx";

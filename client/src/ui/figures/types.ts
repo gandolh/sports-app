@@ -53,3 +53,19 @@ export interface FigureDefinition {
   readonly rig: Rig;
   readonly arrow: MovementArrowSpec;
 }
+
+export type MotionSegmentPhase = "eccentric" | "concentric" | "hold";
+
+export interface MotionSegment {
+  readonly phase: MotionSegmentPhase;
+  readonly durationMs: number;
+  readonly from: number;
+  readonly to: number;
+}
+
+export interface MotionTimeline {
+  readonly segments: readonly MotionSegment[];
+  readonly totalMs: number;
+  readonly loweredPhase: FigurePhase;
+  readonly holdAt: number | undefined;
+}

@@ -1,7 +1,7 @@
 import { LADDERS } from "../../../domain/ladders.ts";
 import { PATTERNS } from "@sports-app/shared/types.ts";
 import { buildTimeline } from "../motion.ts";
-import type { MotionTimeline } from "../motion.ts";
+import type { MotionTimeline } from "../types.ts";
 import {
   LIMB_IDS,
   SAMPLES_PER_MOVING_SEGMENT,

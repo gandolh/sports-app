@@ -1,10 +1,10 @@
-import type { MotionTimeline } from "./motion.ts";
 import type {
   BendSign,
   FigurePhase,
   IkLimb,
   Joint,
   LimbRoot,
+  MotionTimeline,
   Rig,
   RigBone,
   RigBoneId,

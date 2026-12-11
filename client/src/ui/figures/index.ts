@@ -6,7 +6,16 @@ import { SQUAT_FIGURE } from "./Squat.tsx";
 import type { FigureDefinition } from "./types.ts";
 
 export { FIGURE_VIEWBOX, STROKE_WIDTH } from "./constants.ts";
-export type { FigureDefinition, FigurePhase, Joint, MovementArrowSpec, Rig } from "./types.ts";
+export type {
+  FigureDefinition,
+  FigurePhase,
+  Joint,
+  MotionSegment,
+  MotionSegmentPhase,
+  MotionTimeline,
+  MovementArrowSpec,
+  Rig,
+} from "./types.ts";
 export { ElevationMarker, AngleArc, HandPositionDots, TempoDot } from "./overlays.tsx";
 export { MovementArrow, RigFigure } from "./primitives.tsx";
 export type { RigFigureProps, RigPartId } from "./primitives.tsx";
@@ -18,7 +27,6 @@ export {
   motionClassNames,
   motionStyles,
 } from "./motion.ts";
-export type { MotionSegment, MotionSegmentPhase, MotionTimeline } from "./motion.ts";
 
 export const figures: Readonly<Record<string, FigureDefinition>> = {
   push: PUSH_FIGURE,

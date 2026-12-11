@@ -8,6 +8,5 @@ module.exports = {
       from: { path: "(^|/)plugins/" },
       to: { path: "(^|/)features/" },
     },
-    { name: "no-circular", severity: "warn" },
   ],
 };

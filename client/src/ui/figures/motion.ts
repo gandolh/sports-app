@@ -2,7 +2,7 @@ import type { Modifier } from "../../domain/types.ts";
 import type { RigPartId } from "./primitives.tsx";
 import { boneEntries, localAngles, resolvePhasePose, sampleTimeline } from "./rig.ts";
 import type { RigPose } from "./rig.ts";
-import type { FigurePhase, Rig } from "./types.ts";
+import type { FigurePhase, MotionSegment, MotionTimeline, Rig } from "./types.ts";
 
 export const LOWERED_PHASE: Readonly<Record<string, FigurePhase>> = {
   push: "end",
@@ -15,22 +15,6 @@ export const LOWERED_PHASE: Readonly<Record<string, FigurePhase>> = {
 export const BASE_PHASE_SECONDS = 1;
 
 export const MOTION_SCALE = 0.6;
-
-export type MotionSegmentPhase = "eccentric" | "concentric" | "hold";
-
-export interface MotionSegment {
-  readonly phase: MotionSegmentPhase;
-  readonly durationMs: number;
-  readonly from: number;
-  readonly to: number;
-}
-
-export interface MotionTimeline {
-  readonly segments: readonly MotionSegment[];
-  readonly totalMs: number;
-  readonly loweredPhase: FigurePhase;
-  readonly holdAt: number | undefined;
-}
 
 function scaledMs(seconds: number): number {
   return Math.max(1, Math.round(Math.max(0, seconds) * 1000 * MOTION_SCALE));
