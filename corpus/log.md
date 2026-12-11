@@ -1601,3 +1601,7 @@ Built. The Reps ever tile (Today), the Milestones tile (Progress), the Milestone
 ## [2026-12-11] brief | Brief 15: Break the figures import loops
 
 Built. The motion timeline types moved to figures/types.ts, both import loops are gone and `no-circular` is an error again. See [briefs/done/15-break-the-figures-import-loops.md](briefs/done/15-break-the-figures-import-loops.md).
+
+## [2026-12-11] done | Brief 16: dependency install scripts run only when approved
+
+6f3a676. house-style 1.7.0: `npm ci` fails on an install script `package.json` has not reviewed. root: denied `@swc/core`, `core-js`. See [the brief](briefs/done/16-house-style-1-7-0-install-scripts-run-only-when-approved.md).
