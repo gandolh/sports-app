@@ -1,5 +1,7 @@
 # Brief 12: Exercise art, batch one: the push and squat ladders
 
+**Blocked by:** an image model that draws more than pixel art is available (a Codex or Grok login for sprite-gen, or another tool the owner names). The owner, 2026-12-11: "Don't change the assets for Auto-service 28, tavi 30, sports-app 11-14 yet with anidoodle and sprite-gen"; pixel art doesn't fit every site.
+
 After this, every push and squat rung shows a drawn, looping movement, and the wall and the low step the figures use are drawn by anidoodle.
 
 **Depends on:** [brief 11](11-exercise-art-pilot-the-component-and-five-drawings.md), built and approved. The component, `pack.mjs`, the drawing table and the look are all its.

@@ -1,5 +1,7 @@
 # Brief 13: Exercise art, batch two: the hinge and core ladders
 
+**Blocked by:** an image model that draws more than pixel art is available (a Codex or Grok login for sprite-gen, or another tool the owner names). The owner, 2026-12-11: "Don't change the assets for Auto-service 28, tavi 30, sports-app 11-14 yet with anidoodle and sprite-gen"; pixel art doesn't fit every site.
+
 After this, every hinge and core rung shows a drawn, looping movement or, for a hold, a drawn still.
 
 **Depends on:** [brief 12](12-exercise-art-batch-push-and-squat.md) (it adds the wall and step stages and the `draw.sh` shape this batch extends).

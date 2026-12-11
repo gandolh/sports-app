@@ -1,5 +1,7 @@
 # Brief 14: Exercise art, batch three: the pull ladder, and the rig goes
 
+**Blocked by:** an image model that draws more than pixel art is available (a Codex or Grok login for sprite-gen, or another tool the owner names). The owner, 2026-12-11: "Don't change the assets for Auto-service 28, tavi 30, sports-app 11-14 yet with anidoodle and sprite-gen"; pixel art doesn't fit every site.
+
 After this, all 38 rungs show drawn art, and the SVG stick-figure rigs that were the fallback are removed.
 
 **Depends on:** [brief 13](13-exercise-art-batch-hinge-and-core.md).

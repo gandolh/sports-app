@@ -1,5 +1,7 @@
 # Brief 11: Exercise art, the pilot: one component and five drawings
 
+**Blocked by:** an image model that draws more than pixel art is available (a Codex or Grok login for sprite-gen, or another tool the owner names). The owner, 2026-12-11: "Don't change the assets for Auto-service 28, tavi 30, sports-app 11-14 yet with anidoodle and sprite-gen"; pixel art doesn't fit every site.
+
 After this, the five rungs each ladder starts on are shown as a drawn, looping movement by sprite-gen with a floor drawn by anidoodle, the tempo of each rung still sets how fast it moves, and every other rung still shows today's rigged figure until its batch lands.
 
 **Depends on:** nothing in the repo. The owner's steps below come first. [Brief 09](../done/09-fewer-words-on-every-screen.md) does not touch these files.
