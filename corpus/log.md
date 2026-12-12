@@ -1605,3 +1605,7 @@ Built. The motion timeline types moved to figures/types.ts, both import loops ar
 ## [2026-12-11] done | Brief 16: dependency install scripts run only when approved
 
 6f3a676. house-style 1.7.0: `npm ci` fails on an install script `package.json` has not reviewed. root: denied `@swc/core`, `core-js`. See [the brief](briefs/done/16-house-style-1-7-0-install-scripts-run-only-when-approved.md).
+
+## [2026-12-12] todo | Brief 17 filed: the unused test matchers package
+
+Nothing imports `@testing-library/jest-dom`. [17](briefs/todo/17-the-unused-test-matchers-package-goes.md) drops it and its knip line.
